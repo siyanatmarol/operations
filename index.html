@@ -1604,10 +1604,16 @@
                         <h2 class="text-xl font-bold text-gray-800">Societies Maintenance & Billing Master</h2>
                         <p class="text-xs text-gray-500">Auto-created for each building in Estate Master Directory with flat breakdowns and billing tracking.</p>
                     </div>
-                    <button onclick="openAddSocietyModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded text-sm font-medium transition flex items-center space-x-1">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Add Custom Society</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openSocietyExportModal()" class="bg-teal-700 hover:bg-teal-800 text-white px-3 py-2 rounded text-sm font-medium transition flex items-center space-x-1.5 shadow-sm">
+                            <i class="fa-solid fa-file-export"></i>
+                            <span>Export</span>
+                        </button>
+                        <button onclick="openAddSocietyModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded text-sm font-medium transition flex items-center space-x-1">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Custom Society</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Grid for Auto-Created & Custom Society Cards -->
@@ -4744,6 +4750,115 @@
                     <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded text-sm font-medium hover:bg-emerald-700">Save Society</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal: Export Society Maintenance Report -->
+    <div id="modalSocietyExport" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full p-6 space-y-5 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <div>
+                    <h3 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+                        <i class="fa-solid fa-file-export text-teal-700"></i>
+                        <span>Export Society Maintenance Report</span>
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Configure format, bill category, and months with years to export society billing summary.</p>
+                </div>
+                <button type="button" onclick="closeModal('modalSocietyExport')" class="text-gray-400 hover:text-gray-700 text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <!-- 1. Export Format -->
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-gray-700 uppercase tracking-wider block">1. Export Format</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex items-center gap-3 p-3 rounded-lg border-2 border-gray-200 cursor-pointer hover:border-emerald-400 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50 transition">
+                        <input type="radio" name="socExportFormat" value="excel" checked onchange="updateSocietyExportSummary()" class="accent-emerald-600 w-4 h-4">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-file-excel text-emerald-700 text-lg"></i>
+                            <div>
+                                <div class="text-sm font-bold text-gray-800">Excel (.xlsx)</div>
+                                <div class="text-[11px] text-gray-500">Editable spreadsheet with totals</div>
+                            </div>
+                        </div>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-lg border-2 border-gray-200 cursor-pointer hover:border-red-400 has-[:checked]:border-red-600 has-[:checked]:bg-red-50 transition">
+                        <input type="radio" name="socExportFormat" value="pdf" onchange="updateSocietyExportSummary()" class="accent-red-600 w-4 h-4">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-red-600 text-lg"></i>
+                            <div>
+                                <div class="text-sm font-bold text-gray-800">PDF (.pdf)</div>
+                                <div class="text-[11px] text-gray-500">Print-ready landscape report</div>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 2. Bill Type Filter -->
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-gray-700 uppercase tracking-wider block">2. Bill Type to Include</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-lg border-2 border-gray-200 cursor-pointer hover:border-emerald-400 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50 transition">
+                        <input type="radio" name="socExportBillType" value="maintenance" onchange="updateSocietyExportSummary()" class="accent-emerald-600 w-4 h-4">
+                        <div>
+                            <div class="text-xs font-bold text-gray-800">Maintenance Bills Only</div>
+                            <div class="text-[10px] text-gray-500">Selected month-wise bills</div>
+                        </div>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-lg border-2 border-gray-200 cursor-pointer hover:border-amber-400 has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50 transition">
+                        <input type="radio" name="socExportBillType" value="other" onchange="updateSocietyExportSummary()" class="accent-amber-600 w-4 h-4">
+                        <div>
+                            <div class="text-xs font-bold text-gray-800">Other Bills Only</div>
+                            <div class="text-[10px] text-gray-500">Single combined column</div>
+                        </div>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-lg border-2 border-gray-200 cursor-pointer hover:border-teal-400 has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50 transition">
+                        <input type="radio" name="socExportBillType" value="both" checked onchange="updateSocietyExportSummary()" class="accent-teal-700 w-4 h-4">
+                        <div>
+                            <div class="text-xs font-bold text-gray-800">Both</div>
+                            <div class="text-[10px] text-gray-500">Maintenance + Other Bills</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 3. Time Period (Months with Years) -->
+            <div class="space-y-3 bg-gray-50 p-3.5 rounded-lg border border-gray-200">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <label class="text-xs font-bold text-gray-700 uppercase tracking-wider">3. Select Time Period (Months &amp; Years)</label>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <select id="socExportFyPicker" onchange="renderSocietyExportMonthGrid()" class="p-1.5 border rounded text-xs font-bold bg-white text-emerald-950 focus:outline-none focus:ring-1 focus:ring-teal-500"></select>
+                        <button type="button" onclick="selectWholeSocietyExportFy()" class="px-2 py-1 text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded border border-emerald-300 transition">Select FY</button>
+                        <button type="button" onclick="selectSocietyExportFyToDate()" class="px-2 py-1 text-[11px] font-bold bg-teal-100 hover:bg-teal-200 text-teal-900 rounded border border-teal-300 transition">FY to Date</button>
+                        <button type="button" onclick="clearSocietyExportMonths()" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-red-50 text-red-700 rounded border border-red-200 transition">Clear All</button>
+                    </div>
+                </div>
+                <p class="text-[11px] text-gray-500">Pick months below. Switch the Financial Year dropdown to combine months across multiple years — your previous selections stay saved.</p>
+
+                <!-- 12-Month Grid for Viewed FY -->
+                <div id="socExportMonthGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+
+                <!-- Selected Months Chips Tray -->
+                <div class="pt-2 border-t border-gray-200">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold text-gray-600 uppercase">Selected Months (<span id="socExportSelectedCount">0</span>)</span>
+                        <span id="socExportValidationMsg" class="text-[11px] font-semibold text-red-600 hidden">Please select at least 1 month.</span>
+                    </div>
+                    <div id="socExportSelectedChips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-3 border-t">
+                <div id="socExportSummaryLine" class="text-xs font-medium text-gray-600">Ready to export</div>
+                <div class="flex items-center space-x-2 self-end sm:self-auto">
+                    <button type="button" onclick="closeModal('modalSocietyExport')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+                    <button type="button" id="btnExecuteSocietyExport" onclick="executeSocietyMaintenanceExport()" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Download Export</span>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -33593,6 +33708,666 @@ Shukran`;
             const blobUrl = doc.output('bloburl');
             openInAppMediaViewer(blobUrl, `Statement for Accounts — ${shortMonthHeader} (Letterhead PDF)`, 'pdf');
         };
+    
+        // =========================================================================
+        // SOCIETY MAINTENANCE EXPORT (EXCEL & PDF)
+        // =========================================================================
+        let societyExportSelectedMonths = new Set();
+
+        function socExportMonthKey(calYear, monthNum) {
+            return `${calYear}-${String(monthNum).padStart(2, '0')}`;
+        }
+
+        function parseSocExportMonthKey(key) {
+            const parts = String(key || '').split('-');
+            if (parts.length !== 2) return null;
+            const year = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10);
+            if (!Number.isFinite(year) || !(month >= 1 && month <= 12)) return null;
+            return { year, month };
+        }
+
+        function formatSocExportMonthLabel(calYear, monthNum) {
+            return `${SOC_MONTH_SHORT_NAMES[monthNum - 1] || ''} ${calYear}`;
+        }
+
+        function getSocExportFyStartForCalendarMonth(calYear, monthNum) {
+            return monthNum >= 4 ? calYear : (calYear - 1);
+        }
+
+        function parseSocExportBillDate(dateStr) {
+            const s = String(dateStr || '').trim();
+            if (!s) return null;
+            // YYYY-MM-DD (standard input[type=date])
+            let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (m) {
+                const y = parseInt(m[1], 10);
+                const mo = parseInt(m[2], 10);
+                if (y >= 2000 && y <= 2100 && mo >= 1 && mo <= 12) return { year: y, month: mo };
+            }
+            // DD/MM/YYYY or DD-MM-YYYY fallback
+            m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+            if (m) {
+                const mo = parseInt(m[2], 10);
+                const y = parseInt(m[3], 10);
+                if (y >= 2000 && y <= 2100 && mo >= 1 && mo <= 12) return { year: y, month: mo };
+            }
+            const d = new Date(s);
+            if (!Number.isNaN(d.getTime())) {
+                return { year: d.getFullYear(), month: d.getMonth() + 1 };
+            }
+            return null;
+        }
+
+        function getSocExportAvailableFyYears() {
+            const yearSet = new Set();
+            const currentFy = getCurrentSocietyFyStartYear();
+            for (let y = 2024; y <= Math.max(2035, currentFy + 2); y++) {
+                yearSet.add(y);
+            }
+            const overviewSel = document.getElementById('societyOverviewYearSelect');
+            if (overviewSel) {
+                Array.from(overviewSel.options).forEach(opt => {
+                    const y = parseInt(opt.value, 10);
+                    if (Number.isFinite(y)) yearSet.add(y);
+                });
+            }
+            if (societyBillsData && typeof societyBillsData === 'object') {
+                Object.keys(societyBillsData).forEach(k => {
+                    const match = String(k).match(/_(\d{4})$/);
+                    if (match) {
+                        const y = parseInt(match[1], 10);
+                        if (Number.isFinite(y) && y >= 2020 && y <= 2100) yearSet.add(y);
+                    }
+                });
+            }
+            return Array.from(yearSet).sort((a, b) => a - b);
+        }
+
+        function getSocExportSortedSelectedMonths() {
+            return Array.from(societyExportSelectedMonths)
+                .map(k => ({ key: k, ...parseSocExportMonthKey(k) }))
+                .filter(item => item && item.year && item.month)
+                .sort((a, b) => (a.year - b.year) || (a.month - b.month));
+        }
+
+        function formatSocExportFlatsBreakdown(societyObj) {
+            const nameLower = String(societyObj.name || '').trim().toLowerCase();
+            if (societyObj.isAuto && Array.isArray(estatesData)) {
+                const typeCounts = new Map();
+                let total = 0;
+                estatesData.forEach(e => {
+                    const bName = (e.building || '').trim().toLowerCase();
+                    if (bName !== nameLower) return;
+                    total++;
+                    const t = (e.type || '').trim();
+                    if (t) {
+                        typeCounts.set(t, (typeCounts.get(t) || 0) + 1);
+                    }
+                });
+                const preferredOrder = ['1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Studio'];
+                const sortedTypes = Array.from(typeCounts.keys()).sort((a, b) => {
+                    const ia = preferredOrder.indexOf(a);
+                    const ib = preferredOrder.indexOf(b);
+                    if (ia !== -1 && ib !== -1) return ia - ib;
+                    if (ia !== -1) return -1;
+                    if (ib !== -1) return 1;
+                    return a.localeCompare(b);
+                });
+                const parts = sortedTypes.map(t => `${t} - ${typeCounts.get(t)}`);
+                const suffix = parts.length > 0 ? ` (${parts.join('; ')})` : '';
+                return {
+                    totalCount: total,
+                    display: `${total} Flat${total === 1 ? '' : 's'}${suffix}`
+                };
+            }
+            const rawFlats = societyObj.customData && societyObj.customData.flats != null
+                ? String(societyObj.customData.flats).trim()
+                : '';
+            const numFlats = parseInt(rawFlats, 10) || societyObj.totalFlats || 0;
+            if (rawFlats && !/^\d+$/.test(rawFlats)) {
+                return { totalCount: numFlats, display: rawFlats };
+            }
+            return {
+                totalCount: numFlats,
+                display: `${numFlats} Flat${numFlats === 1 ? '' : 's'}`
+            };
+        }
+
+        function computeSocietyExportDataset(selectedMonths, billType) {
+            const list = getBuildingSocietyList();
+            const selectedKeySet = new Set(selectedMonths.map(m => m.key));
+            const uniqueFyYears = Array.from(new Set(
+                selectedMonths.map(m => getSocExportFyStartForCalendarMonth(m.year, m.month))
+            )).sort((a, b) => a - b);
+
+            // Check which FYs have all 12 months selected (for undated other-bill fallback)
+            const fullFySelectedSet = new Set();
+            uniqueFyYears.forEach(fy => {
+                const all12 = SOC_FY_MONTH_ORDER.every(mNum => {
+                    const cy = getSocietyMonthCalendarYear(fy, mNum);
+                    return selectedKeySet.has(socExportMonthKey(cy, mNum));
+                });
+                if (all12) fullFySelectedSet.add(fy);
+            });
+
+            const rows = list.map(s => {
+                const custom = s.customData || {};
+                const defaultCycle = custom.cycle || 'Quarterly';
+                const flatsInfo = formatSocExportFlatsBreakdown(s);
+
+                // Resolve maintenance type across selected FYs
+                const cyclesFound = [];
+                uniqueFyYears.forEach(fy => {
+                    const dk = getSocietyDataKey(s.name, fy);
+                    const rec = societyBillsData && societyBillsData[dk] ? societyBillsData[dk] : null;
+                    const cyc = resolveSocietyCycleForYear(s.name, fy, defaultCycle, rec);
+                    if (cyc && !cyclesFound.includes(cyc)) cyclesFound.push(cyc);
+                });
+                const maintenanceType = cyclesFound.length > 0 ? cyclesFound.join(' / ') : defaultCycle;
+
+                // 1. Month-wise regular maintenance amounts (attributed cleanly without double-counting)
+                const monthAmounts = {};
+                selectedMonths.forEach(m => { monthAmounts[m.key] = 0; });
+
+                uniqueFyYears.forEach(fy => {
+                    const dk = getSocietyDataKey(s.name, fy);
+                    const rec = societyBillsData && societyBillsData[dk] ? societyBillsData[dk] : null;
+                    if (!rec || !rec.regular || typeof rec.regular !== 'object') return;
+
+                    Object.entries(rec.regular).forEach(([pKey, bill]) => {
+                        if (!bill || typeof bill !== 'object') return;
+                        const amt = parseFloat(bill.amount) || 0;
+                        if (amt <= 0) return;
+
+                        let targetYear = null;
+                        let targetMonth = null;
+
+                        const mMatch = String(pKey).match(/^M(\d+)$/);
+                        if (mMatch) {
+                            const mNum = parseInt(mMatch[1], 10);
+                            if (mNum >= 1 && mNum <= 12) {
+                                targetMonth = mNum;
+                                targetYear = getSocietyMonthCalendarYear(fy, mNum);
+                            }
+                        } else if (['Q1', 'Q2', 'Q3', 'Q4'].includes(pKey)) {
+                            const qMonthsMap = {
+                                Q1: [{ y: fy, m: 4 }, { y: fy, m: 5 }, { y: fy, m: 6 }],
+                                Q2: [{ y: fy, m: 7 }, { y: fy, m: 8 }, { y: fy, m: 9 }],
+                                Q3: [{ y: fy, m: 10 }, { y: fy, m: 11 }, { y: fy, m: 12 }],
+                                Q4: [{ y: fy + 1, m: 1 }, { y: fy + 1, m: 2 }, { y: fy + 1, m: 3 }]
+                            };
+                            const allowed = qMonthsMap[pKey];
+                            const parsed = parseSocExportBillDate(bill.date);
+                            if (parsed && allowed.some(a => a.y === parsed.year && a.m === parsed.month)) {
+                                targetYear = parsed.year;
+                                targetMonth = parsed.month;
+                            } else {
+                                targetYear = allowed[0].y;
+                                targetMonth = allowed[0].m;
+                            }
+                        } else if (pKey === 'Yearly') {
+                            const parsed = parseSocExportBillDate(bill.date);
+                            if (parsed && getSocExportFyStartForCalendarMonth(parsed.year, parsed.month) === fy) {
+                                targetYear = parsed.year;
+                                targetMonth = parsed.month;
+                            } else {
+                                targetYear = fy;
+                                targetMonth = 4;
+                            }
+                        } else {
+                            const parsed = parseSocExportBillDate(bill.date);
+                            if (parsed) {
+                                targetYear = parsed.year;
+                                targetMonth = parsed.month;
+                            }
+                        }
+
+                        if (targetYear && targetMonth) {
+                            const mk = socExportMonthKey(targetYear, targetMonth);
+                            if (selectedKeySet.has(mk)) {
+                                monthAmounts[mk] = (monthAmounts[mk] || 0) + amt;
+                            }
+                        }
+                    });
+                });
+
+                // 2. Other Bills total for all bills entered in the selected months
+                let otherTotal = 0;
+                const seenOtherKeys = new Set();
+                if (societyBillsData && typeof societyBillsData === 'object') {
+                    const socPrefix = `${s.name}_`;
+                    Object.entries(societyBillsData).forEach(([dk, rec]) => {
+                        if (!dk.startsWith(socPrefix) || !rec) return;
+                        const recFyMatch = dk.match(/_(\d{4})$/);
+                        const recFy = recFyMatch ? parseInt(recFyMatch[1], 10) : null;
+                        const otherList = Array.isArray(rec.other)
+                            ? rec.other
+                            : (rec.other && typeof rec.other === 'object' ? Object.values(rec.other) : []);
+
+                        otherList.forEach((b, idx) => {
+                            if (!b || typeof b !== 'object') return;
+                            const amt = parseFloat(b.amount) || 0;
+                            if (amt <= 0) return;
+                            const dedupId = b.id ? `id:${b.id}` : `fb:${dk}:${idx}:${b.date || ''}:${amt}:${b.desc || ''}`;
+                            if (seenOtherKeys.has(dedupId)) return;
+
+                            const parsed = parseSocExportBillDate(b.date);
+                            if (parsed) {
+                                const mk = socExportMonthKey(parsed.year, parsed.month);
+                                if (selectedKeySet.has(mk)) {
+                                    seenOtherKeys.add(dedupId);
+                                    otherTotal += amt;
+                                }
+                            } else if (recFy && fullFySelectedSet.has(recFy)) {
+                                seenOtherKeys.add(dedupId);
+                                otherTotal += amt;
+                            }
+                        });
+                    });
+                }
+
+                // 3. Society Total based on selected billType
+                const maintenanceSum = selectedMonths.reduce((acc, m) => acc + (monthAmounts[m.key] || 0), 0);
+                let rowTotal = 0;
+                if (billType === 'maintenance') {
+                    rowTotal = maintenanceSum;
+                } else if (billType === 'other') {
+                    rowTotal = otherTotal;
+                } else {
+                    rowTotal = maintenanceSum + otherTotal;
+                }
+
+                return {
+                    societyName: s.name,
+                    maintenanceType,
+                    flatsDisplay: flatsInfo.display,
+                    flatsCount: flatsInfo.totalCount,
+                    monthAmounts,
+                    otherTotal,
+                    rowTotal
+                };
+            });
+
+            // Grand Total row calculations
+            const grandTotalMonths = {};
+            selectedMonths.forEach(m => {
+                grandTotalMonths[m.key] = rows.reduce((acc, r) => acc + (r.monthAmounts[m.key] || 0), 0);
+            });
+            const grandTotalOther = rows.reduce((acc, r) => acc + r.otherTotal, 0);
+            const grandTotalOverall = rows.reduce((acc, r) => acc + r.rowTotal, 0);
+            const grandTotalFlats = rows.reduce((acc, r) => acc + r.flatsCount, 0);
+
+            return {
+                rows,
+                grandTotalMonths,
+                grandTotalOther,
+                grandTotalOverall,
+                grandTotalFlats
+            };
+        }
+
+        window.openSocietyExportModal = function() {
+            const fyPicker = document.getElementById('socExportFyPicker');
+            const availableFys = getSocExportAvailableFyYears();
+            const activeFy = parseInt(document.getElementById('societyOverviewYearSelect')?.value, 10) || getCurrentSocietyFyStartYear();
+
+            if (fyPicker) {
+                fyPicker.innerHTML = availableFys.map(y =>
+                    `<option value="${y}"${y === activeFy ? ' selected' : ''}>${formatSocietyFyLabel(y)}</option>`
+                ).join('');
+                fyPicker.value = String(activeFy);
+            }
+
+            // Default selection: all 12 months of the currently viewed FY
+            societyExportSelectedMonths = new Set();
+            SOC_FY_MONTH_ORDER.forEach(mNum => {
+                const cy = getSocietyMonthCalendarYear(activeFy, mNum);
+                societyExportSelectedMonths.add(socExportMonthKey(cy, mNum));
+            });
+
+            // Reset radio defaults cleanly
+            const excelRadio = document.querySelector('input[name="socExportFormat"][value="excel"]');
+            if (excelRadio) excelRadio.checked = true;
+            const bothRadio = document.querySelector('input[name="socExportBillType"][value="both"]');
+            if (bothRadio) bothRadio.checked = true;
+
+            renderSocietyExportMonthGrid();
+            document.getElementById('modalSocietyExport')?.classList.remove('hidden');
+        };
+
+        window.renderSocietyExportMonthGrid = function() {
+            const fyPicker = document.getElementById('socExportFyPicker');
+            const grid = document.getElementById('socExportMonthGrid');
+            if (!fyPicker || !grid) return;
+
+            const fy = parseInt(fyPicker.value, 10) || getCurrentSocietyFyStartYear();
+            grid.innerHTML = SOC_FY_MONTH_ORDER.map(mNum => {
+                const cy = getSocietyMonthCalendarYear(fy, mNum);
+                const mk = socExportMonthKey(cy, mNum);
+                const label = formatSocExportMonthLabel(cy, mNum);
+                const isChecked = societyExportSelectedMonths.has(mk);
+                const boxCls = isChecked
+                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-emerald-400 hover:bg-emerald-50';
+                return `<label class="flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg border text-xs font-bold cursor-pointer transition select-none ${boxCls}">
+                    <input type="checkbox" value="${mk}" ${isChecked ? 'checked' : ''} onchange="toggleSocietyExportMonth('${mk}', this.checked)" class="sr-only">
+                    <i class="fa-solid ${isChecked ? 'fa-square-check' : 'fa-regular fa-square'} text-xs"></i>
+                    <span>${label}</span>
+                </label>`;
+            }).join('');
+
+            renderSocietyExportSelectedChips();
+            updateSocietyExportSummary();
+        };
+
+        window.toggleSocietyExportMonth = function(mk, isSelected) {
+            if (isSelected) {
+                societyExportSelectedMonths.add(mk);
+            } else {
+                societyExportSelectedMonths.delete(mk);
+            }
+            renderSocietyExportMonthGrid();
+        };
+
+        window.removeSocietyExportMonth = function(mk) {
+            societyExportSelectedMonths.delete(mk);
+            renderSocietyExportMonthGrid();
+        };
+
+        window.selectWholeSocietyExportFy = function() {
+            const fy = parseInt(document.getElementById('socExportFyPicker')?.value, 10) || getCurrentSocietyFyStartYear();
+            SOC_FY_MONTH_ORDER.forEach(mNum => {
+                const cy = getSocietyMonthCalendarYear(fy, mNum);
+                societyExportSelectedMonths.add(socExportMonthKey(cy, mNum));
+            });
+            renderSocietyExportMonthGrid();
+        };
+
+        window.selectSocietyExportFyToDate = function() {
+            const now = new Date();
+            const currentFy = getCurrentSocietyFyStartYear(now);
+            const curMonth = now.getMonth() + 1;
+            const curYear = now.getFullYear();
+
+            const fyPicker = document.getElementById('socExportFyPicker');
+            if (fyPicker) fyPicker.value = String(currentFy);
+
+            societyExportSelectedMonths = new Set();
+            for (const mNum of SOC_FY_MONTH_ORDER) {
+                const cy = getSocietyMonthCalendarYear(currentFy, mNum);
+                societyExportSelectedMonths.add(socExportMonthKey(cy, mNum));
+                if (cy === curYear && mNum === curMonth) break;
+            }
+            renderSocietyExportMonthGrid();
+        };
+
+        window.clearSocietyExportMonths = function() {
+            societyExportSelectedMonths = new Set();
+            renderSocietyExportMonthGrid();
+        };
+
+        function renderSocietyExportSelectedChips() {
+            const container = document.getElementById('socExportSelectedChips');
+            const countEl = document.getElementById('socExportSelectedCount');
+            const valMsg = document.getElementById('socExportValidationMsg');
+            const sorted = getSocExportSortedSelectedMonths();
+
+            if (countEl) countEl.innerText = String(sorted.length);
+            if (valMsg) valMsg.classList.toggle('hidden', sorted.length > 0);
+            if (!container) return;
+
+            if (sorted.length === 0) {
+                container.innerHTML = '<span class="text-xs text-gray-400 italic">No months selected yet.</span>';
+                return;
+            }
+            container.innerHTML = sorted.map(m => {
+                const label = formatSocExportMonthLabel(m.year, m.month);
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-900 border border-teal-300">
+                    <span>${label}</span>
+                    <button type="button" onclick="removeSocietyExportMonth('${m.key}')" class="text-teal-700 hover:text-red-700 font-bold leading-none ml-0.5" title="Remove ${label}">&times;</button>
+                </span>`;
+            }).join('');
+        }
+
+        window.updateSocietyExportSummary = function() {
+            const summaryEl = document.getElementById('socExportSummaryLine');
+            const btn = document.getElementById('btnExecuteSocietyExport');
+            const sorted = getSocExportSortedSelectedMonths();
+            const fmt = document.querySelector('input[name="socExportFormat"]:checked')?.value || 'excel';
+            const billType = document.querySelector('input[name="socExportBillType"]:checked')?.value || 'both';
+
+            const billLabel = billType === 'maintenance'
+                ? 'Maintenance Bills Only'
+                : (billType === 'other' ? 'Other Bills Only' : 'Maintenance + Other Bills');
+            const fmtLabel = fmt === 'pdf' ? 'PDF' : 'Excel';
+
+            if (summaryEl) {
+                summaryEl.innerText = `${sorted.length} month${sorted.length === 1 ? '' : 's'} selected • ${billLabel} • ${fmtLabel}`;
+            }
+            if (btn) {
+                btn.disabled = sorted.length === 0;
+                btn.classList.toggle('opacity-50', sorted.length === 0);
+                btn.classList.toggle('cursor-not-allowed', sorted.length === 0);
+            }
+        };
+
+        window.executeSocietyMaintenanceExport = function() {
+            const selectedMonths = getSocExportSortedSelectedMonths();
+            if (selectedMonths.length === 0) {
+                const valMsg = document.getElementById('socExportValidationMsg');
+                if (valMsg) valMsg.classList.remove('hidden');
+                return;
+            }
+
+            const format = document.querySelector('input[name="socExportFormat"]:checked')?.value || 'excel';
+            const billType = document.querySelector('input[name="socExportBillType"]:checked')?.value || 'both';
+            const includeMaintenance = (billType === 'maintenance' || billType === 'both');
+            const includeOther = (billType === 'other' || billType === 'both');
+
+            const dataset = computeSocietyExportDataset(selectedMonths, billType);
+            if (!dataset.rows.length) {
+                alert('No societies found to export.');
+                return;
+            }
+
+            const firstLabel = formatSocExportMonthLabel(selectedMonths[0].year, selectedMonths[0].month);
+            const lastLabel = formatSocExportMonthLabel(selectedMonths[selectedMonths.length - 1].year, selectedMonths[selectedMonths.length - 1].month);
+            const periodSummary = selectedMonths.length === 1
+                ? firstLabel
+                : `${firstLabel} to ${lastLabel} (${selectedMonths.length} Months)`;
+            const billFilterLabel = billType === 'maintenance'
+                ? 'Maintenance Bills Only'
+                : (billType === 'other' ? 'Other Bills Only' : 'Maintenance & Other Bills');
+            const todayIso = new Date().toISOString().slice(0, 10);
+            const periodSlug = selectedMonths.length === 1
+                ? firstLabel.replace(/\s+/g, '_')
+                : `${firstLabel.replace(/\s+/g, '_')}_to_${lastLabel.replace(/\s+/g, '_')}`;
+            const baseFileName = `Society_Maintenance_${periodSlug}_${todayIso}`;
+
+            // Build headers
+            const headers = ['Society Name', 'Maintenance Type', 'Total Flats'];
+            if (includeMaintenance) {
+                selectedMonths.forEach(m => headers.push(formatSocExportMonthLabel(m.year, m.month)));
+            }
+            if (includeOther) {
+                headers.push('Other Bills');
+            }
+            headers.push('Total Amount');
+
+            if (format === 'excel') {
+                if (typeof XLSX === 'undefined') {
+                    alert('Excel export library is still loading. Please try again in a moment.');
+                    return;
+                }
+                const aoa = [
+                    ['ALJAMEA-TUS-SAIFIYAH (MUMBAI) — SOCIETY MAINTENANCE REPORT'],
+                    [`Period: ${periodSummary} | Filter: ${billFilterLabel} | Generated: ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`],
+                    [],
+                    headers
+                ];
+
+                dataset.rows.forEach(r => {
+                    const rowArr = [r.societyName, r.maintenanceType, r.flatsDisplay];
+                    if (includeMaintenance) {
+                        selectedMonths.forEach(m => rowArr.push(r.monthAmounts[m.key] || 0));
+                    }
+                    if (includeOther) {
+                        rowArr.push(r.otherTotal || 0);
+                    }
+                    rowArr.push(r.rowTotal || 0);
+                    aoa.push(rowArr);
+                });
+
+                // Grand Total row
+                const grandRow = ['Grand Total', '', `${dataset.grandTotalFlats} Flat${dataset.grandTotalFlats === 1 ? '' : 's'}`];
+                if (includeMaintenance) {
+                    selectedMonths.forEach(m => grandRow.push(dataset.grandTotalMonths[m.key] || 0));
+                }
+                if (includeOther) {
+                    grandRow.push(dataset.grandTotalOther || 0);
+                }
+                grandRow.push(dataset.grandTotalOverall || 0);
+                aoa.push(grandRow);
+
+                const ws = XLSX.utils.aoa_to_sheet(aoa);
+                const lastColIdx = headers.length - 1;
+                ws['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: lastColIdx } },
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: lastColIdx } }
+                ];
+
+                // Apply currency format to numeric amount cells (from col index 3 onwards, row index 4 onwards)
+                const dataStartRow = 4;
+                const dataEndRow = aoa.length - 1;
+                for (let r = dataStartRow; r <= dataEndRow; r++) {
+                    for (let c = 3; c <= lastColIdx; c++) {
+                        const cellRef = XLSX.utils.encode_cell({ r, c });
+                        if (ws[cellRef] && typeof ws[cellRef].v === 'number') {
+                            ws[cellRef].z = '₹#,##0';
+                        }
+                    }
+                }
+
+                // Set clean column widths
+                const colWidths = [
+                    { wch: 26 }, // Society Name
+                    { wch: 18 }, // Maintenance Type
+                    { wch: 30 }  // Total Flats
+                ];
+                for (let c = 3; c <= lastColIdx; c++) {
+                    colWidths.push({ wch: c === lastColIdx ? 16 : 14 });
+                }
+                ws['!cols'] = colWidths;
+
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Society Maintenance');
+                XLSX.writeFile(wb, `${baseFileName}.xlsx`);
+
+                closeModal('modalSocietyExport');
+                if (typeof showAssetToast === 'function') {
+                    showAssetToast('Society Maintenance Excel report downloaded.');
+                }
+                return;
+            }
+
+            // PDF Export via jsPDF + autoTable (always use Rs. prefix for standard Helvetica font)
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                alert('PDF export library is still loading. Please try again in a moment.');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const pageFormat = headers.length > 10 ? 'a3' : 'a4';
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: pageFormat });
+
+            const fmtRs = (val, dashIfZero = false) => {
+                const n = Number(val) || 0;
+                if (dashIfZero && n === 0) return '-';
+                return `Rs. ${formatIndianNumber(n, 2)}`;
+            };
+
+            doc.setFontSize(14);
+            doc.setTextColor(6, 78, 59);
+            doc.text('ALJAMEA-TUS-SAIFIYAH (MUMBAI) - SOCIETY MAINTENANCE REPORT', 14, 14);
+
+            doc.setFontSize(9.5);
+            doc.setTextColor(80, 80, 80);
+            doc.text(
+                `Period: ${periodSummary}   |   Filter: ${billFilterLabel}   |   Generated: ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`,
+                14,
+                20
+            );
+
+            const bodyRows = dataset.rows.map(r => {
+                const arr = [r.societyName, r.maintenanceType, r.flatsDisplay];
+                if (includeMaintenance) {
+                    selectedMonths.forEach(m => arr.push(fmtRs(r.monthAmounts[m.key] || 0, true)));
+                }
+                if (includeOther) {
+                    arr.push(fmtRs(r.otherTotal || 0, true));
+                }
+                arr.push(fmtRs(r.rowTotal || 0, false));
+                return arr;
+            });
+
+            const grandTotalPdfRow = ['Grand Total', '', `${dataset.grandTotalFlats} Flat${dataset.grandTotalFlats === 1 ? '' : 's'}`];
+            if (includeMaintenance) {
+                selectedMonths.forEach(m => grandTotalPdfRow.push(fmtRs(dataset.grandTotalMonths[m.key] || 0, false)));
+            }
+            if (includeOther) {
+                grandTotalPdfRow.push(fmtRs(dataset.grandTotalOther || 0, false));
+            }
+            grandTotalPdfRow.push(fmtRs(dataset.grandTotalOverall || 0, false));
+            bodyRows.push(grandTotalPdfRow);
+
+            const colStyles = {
+                0: { halign: 'left', fontStyle: 'bold' },
+                1: { halign: 'center' },
+                2: { halign: 'left' }
+            };
+            for (let c = 3; c < headers.length; c++) {
+                colStyles[c] = { halign: 'right' };
+            }
+            colStyles[headers.length - 1] = { halign: 'right', fontStyle: 'bold' };
+
+            const grandRowIdx = bodyRows.length - 1;
+            doc.autoTable({
+                head: [headers],
+                body: bodyRows,
+                startY: 25,
+                theme: 'grid',
+                styles: {
+                    fontSize: headers.length > 12 ? 7 : 8,
+                    cellPadding: 2,
+                    valign: 'middle',
+                    textColor: [30, 41, 59]
+                },
+                headStyles: {
+                    fillColor: [6, 95, 70],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    halign: 'center'
+                },
+                alternateRowStyles: {
+                    fillColor: [248, 250, 252]
+                },
+                columnStyles: colStyles,
+                didParseCell: function(data) {
+                    if (data.section === 'body' && data.row.index === grandRowIdx) {
+                        data.cell.styles.fillColor = [209, 250, 229];
+                        data.cell.styles.textColor = [6, 78, 59];
+                        data.cell.styles.fontStyle = 'bold';
+                    }
+                }
+            });
+
+            doc.save(`${baseFileName}.pdf`);
+            closeModal('modalSocietyExport');
+            if (typeof showAssetToast === 'function') {
+                showAssetToast('Society Maintenance PDF report downloaded.');
+            }
+        };
+
     </script>
 
     <!-- ===================================================================== -->

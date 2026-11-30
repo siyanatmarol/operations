@@ -4934,7 +4934,15 @@
                     <button type="button" onclick="setSocietyMonthQuickReason('Adjusted against advance / credit')" class="text-[11px] px-2 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-semibold transition">Adjusted in advance</button>
                     <button type="button" onclick="setSocietyMonthQuickReason('Waived / Not applicable')" class="text-[11px] px-2 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-300 font-semibold transition">Waived / N/A</button>
                 </div>
-                <textarea id="socMonthReasonInput" rows="3" placeholder="e.g., Amount paid in earlier month, combined with next quarter, or any other reason..." class="w-full p-2.5 border rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                <textarea id="socMonthReasonInput" rows="2" placeholder="e.g., Amount paid in earlier month, combined with next quarter, or any other reason..." class="w-full p-2.5 border rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+            </div>
+
+            <div class="space-y-1.5 bg-gray-50 p-2.5 rounded-lg border border-gray-200">
+                <div class="flex items-center justify-between">
+                    <label class="text-[11px] font-bold text-gray-700 uppercase">Apply to Months in this FY (Bulk Tick)</label>
+                    <span class="text-[10px] text-gray-500">Tap extra months to update together</span>
+                </div>
+                <div id="socMonthBulkPickerGrid" class="grid grid-cols-4 gap-1.5"></div>
             </div>
 
             <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t">
@@ -9607,6 +9615,134 @@ function setupDailyTrigger() {
             return normalized;
         }
 
+        function normalizeSocietyManualMonthsNode(rawMap) {
+            const clean = {};
+            if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return clean;
+            Object.keys(rawMap).forEach(key => {
+                const cleanKey = key.trim().replace(/\s+_(\d{4})$/, '_$1').replace(/[.$#[\]/]/g, '_');
+                const entry = rawMap[key];
+                if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return;
+                const monthsObj = {};
+                Object.keys(entry).forEach(mKey => {
+                    const mVal = entry[mKey];
+                    if (mVal && typeof mVal === 'object') {
+                        const isPaid = Boolean(mVal.paid);
+                        const reasonStr = String(mVal.reason || '').trim();
+                        if (isPaid || reasonStr) {
+                            monthsObj[mKey] = {
+                                paid: isPaid,
+                                reason: reasonStr,
+                                updatedAt: mVal.updatedAt || ''
+                            };
+                        }
+                    }
+                });
+                if (Object.keys(monthsObj).length > 0) {
+                    clean[cleanKey] = monthsObj;
+                }
+            });
+            return clean;
+        }
+
+        function extractSocietyManualMonthsMap(socBillsObj) {
+            const out = {};
+            if (!socBillsObj || typeof socBillsObj !== 'object') return out;
+            Object.keys(socBillsObj).forEach(key => {
+                const rec = socBillsObj[key];
+                if (!rec || typeof rec !== 'object' || !rec.manualMonths || typeof rec.manualMonths !== 'object') return;
+                const monthsObj = {};
+                Object.keys(rec.manualMonths).forEach(mKey => {
+                    const mVal = rec.manualMonths[mKey];
+                    if (mVal && typeof mVal === 'object') {
+                        const isPaid = Boolean(mVal.paid);
+                        const reasonStr = String(mVal.reason || '').trim();
+                        if (isPaid || reasonStr) {
+                            monthsObj[mKey] = {
+                                paid: isPaid,
+                                reason: reasonStr,
+                                updatedAt: mVal.updatedAt || ''
+                            };
+                        }
+                    }
+                });
+                if (Object.keys(monthsObj).length > 0) {
+                    out[key] = monthsObj;
+                }
+            });
+            return out;
+        }
+
+        function resolveAuthoritativeSocietyManualMonths(normalizedSocBills, rawManualMonthsNode) {
+            const socBills = (normalizedSocBills && typeof normalizedSocBills === 'object') ? normalizedSocBills : {};
+            const hasDedicatedNode = (rawManualMonthsNode !== undefined && rawManualMonthsNode !== null && typeof rawManualMonthsNode === 'object');
+            const dedicatedMap = hasDedicatedNode ? normalizeSocietyManualMonthsNode(rawManualMonthsNode) : {};
+            const legacyMap = extractSocietyManualMonthsMap(socBills);
+
+            let shouldHealSocBills = false;
+            let shouldBackfillMeta = false;
+
+            if (hasDedicatedNode) {
+                const allKeys = new Set([...Object.keys(socBills), ...Object.keys(dedicatedMap)]);
+                allKeys.forEach(dataKey => {
+                    const dedMonths = dedicatedMap[dataKey] || {};
+                    const legMonths = legacyMap[dataKey] || {};
+
+                    // Dedicated node is authoritative (protects against older cached tabs stripping manualMonths from socBills).
+                    // If legacy socBills has a newer updatedAt on a month, preserve that newer update and backfill dedicated node.
+                    const merged = {};
+                    const allMKeys = new Set([...Object.keys(dedMonths), ...Object.keys(legMonths)]);
+                    allMKeys.forEach(mKey => {
+                        const dVal = dedMonths[mKey];
+                        const lVal = legMonths[mKey];
+                        if (dVal && lVal) {
+                            const dTs = Date.parse(dVal.updatedAt || '') || 0;
+                            const lTs = Date.parse(lVal.updatedAt || '') || 0;
+                            if (lTs > dTs) {
+                                merged[mKey] = { ...lVal };
+                                shouldBackfillMeta = true;
+                            } else {
+                                merged[mKey] = { ...dVal };
+                                if (dVal.paid !== lVal.paid || dVal.reason !== lVal.reason) {
+                                    shouldHealSocBills = true;
+                                }
+                            }
+                        } else if (dVal) {
+                            // Dedicated node has tick that was stripped from socBills by an older tab -> heal!
+                            merged[mKey] = { ...dVal };
+                            shouldHealSocBills = true;
+                        } else if (lVal) {
+                            // Only present in legacy socBills -> backfill into dedicated node only if dedicated node didn't intentionally clear it
+                            // (If dedicatedMap doesn't have this dataKey at all, it's a pre-migration entry; backfill it.)
+                            if (!dedicatedMap[dataKey]) {
+                                merged[mKey] = { ...lVal };
+                                shouldBackfillMeta = true;
+                            }
+                        }
+                    });
+
+                    if (Object.keys(merged).length > 0) {
+                        if (!socBills[dataKey] || typeof socBills[dataKey] !== 'object') {
+                            socBills[dataKey] = { regular: {}, other: [], manualMonths: {} };
+                        }
+                        socBills[dataKey].manualMonths = merged;
+                    } else if (socBills[dataKey] && typeof socBills[dataKey] === 'object') {
+                        socBills[dataKey].manualMonths = {};
+                    }
+                });
+            } else if (Object.keys(legacyMap).length > 0) {
+                // First run after deploying protection: backfill existing manualMonths into dedicated node
+                shouldBackfillMeta = true;
+            }
+
+            const finalManualMonthsMap = extractSocietyManualMonthsMap(socBills);
+            return {
+                socBills,
+                manualMonthsMap: finalManualMonthsMap,
+                shouldHealSocBills,
+                shouldBackfillMeta
+            };
+        }
+
         function ensureSocietyBillRecord(socName, year) {
             if (!societyBillsData || typeof societyBillsData !== 'object') {
                 societyBillsData = {};
@@ -10712,7 +10848,20 @@ toDate: String(a.toDate || a.eventToDate || a.endDate || a.fromDate || a.startDa
                         rawCloudEgBills = { ...rawCloudEgBills, ...egSnap.val() };
                     }
                     elecGasBillsData = mergeElecGasBillsWithLocalCache(rawCloudEgBills);
-                    societyBillsData = normalizeSocietyBillsData(data.socBills || {});
+                    const resolvedSocOnLoad = resolveAuthoritativeSocietyManualMonths(
+                        normalizeSocietyBillsData(data.socBills || {}),
+                        data.societyManualMonths
+                    );
+                    societyBillsData = resolvedSocOnLoad.socBills;
+                    if (resolvedSocOnLoad.shouldBackfillMeta) {
+                        const cleanManualMap = JSON.parse(computeFastNodeSignature(resolvedSocOnLoad.manualMonthsMap));
+                        set(dbRef(db, 'portalData/societyManualMonths'), cleanManualMap).catch(() => {});
+                    }
+                    if (resolvedSocOnLoad.shouldHealSocBills) {
+                        // Another tab/device with an older portal version stripped manualMonths from portalData/socBills; heal it
+                        const healedSocClean = JSON.parse(computeFastNodeSignature(societyBillsData));
+                        set(dbRef(db, 'portalData/socBills'), healedSocClean).catch(() => {});
+                    }
                     const resolvedUsersOnLoad = resolveAuthoritativeUsersList(data.users, data.usersMeta);
                     usersList = resolvedUsersOnLoad.list;
                     if (resolvedUsersOnLoad.shouldHealLegacy) {
@@ -10805,6 +10954,8 @@ toDate: String(a.toDate || a.eventToDate || a.endDate || a.fromDate || a.startDa
                         miqaatData = data.miqaat;
                     }
                     recordAllCloudNodeSnapshots(data);
+                    _cloudNodeSnapshots['socBills'] = computeFastNodeSignature(societyBillsData);
+                    _cloudNodeSnapshots['societyManualMonths'] = computeFastNodeSignature(extractSocietyManualMonthsMap(societyBillsData));
                     _cloudNodeSnapshots['users'] = computeFastNodeSignature(usersList);
                     if (data.usersMeta !== undefined) {
                         _cloudNodeSnapshots['usersMeta'] = computeFastNodeSignature(data.usersMeta);
@@ -11155,8 +11306,25 @@ window.loadClassroomsFromCloud = async function() {
                     if (data.elecGasBills !== undefined && didNodeChange('elecGasBills')) {
                         elecGasBillsData = mergeElecGasBillsWithLocalCache(data.elecGasBills);
                     }
-                    if (didNodeChange('socBills')) {
-                        societyBillsData = normalizeSocietyBillsData(data.socBills || {});
+                    const socBillsNodeChanged = didNodeChange('socBills');
+                    const socManualNodeChanged = data.societyManualMonths !== undefined && didNodeChange('societyManualMonths');
+                    if (socBillsNodeChanged || socManualNodeChanged) {
+                        const resolvedSocLive = resolveAuthoritativeSocietyManualMonths(
+                            normalizeSocietyBillsData(data.socBills || {}),
+                            data.societyManualMonths
+                        );
+                        societyBillsData = resolvedSocLive.socBills;
+                        _cloudNodeSnapshots['socBills'] = computeFastNodeSignature(societyBillsData);
+                        _cloudNodeSnapshots['societyManualMonths'] = computeFastNodeSignature(resolvedSocLive.manualMonthsMap);
+                        if (resolvedSocLive.shouldBackfillMeta) {
+                            const cleanManualMap = JSON.parse(computeFastNodeSignature(resolvedSocLive.manualMonthsMap));
+                            set(dbRef(db, 'portalData/societyManualMonths'), cleanManualMap).catch(() => {});
+                        }
+                        if (resolvedSocLive.shouldHealSocBills) {
+                            // Another tab/device with an older portal version overwrote portalData/socBills without manualMonths; immediately heal Firebase!
+                            const healedSocClean = JSON.parse(computeFastNodeSignature(societyBillsData));
+                            set(dbRef(db, 'portalData/socBills'), healedSocClean).catch(() => {});
+                        }
                     }
                     const usersNodeChanged = data.users !== undefined && didNodeChange('users');
                     const usersMetaChanged = data.usersMeta !== undefined && didNodeChange('usersMeta');
@@ -12227,6 +12395,7 @@ window.loadClassroomsFromCloud = async function() {
             maint: maintLogs || [],
             bills: vacantBills || {},
             socBills: societyBillsData || {},
+            societyManualMonths: extractSocietyManualMonthsMap(societyBillsData),
             watiConfig: watiConfig || {},
             estate_assets: estateAssetsData || [],
             elecGasMeters: elecGasMetersData || [],
@@ -14301,6 +14470,21 @@ const SOC_MONTH_SHORT_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 
             if (chkEl) chkEl.checked = status.manualPaid || (!status.autoPaid && false);
             if (reasonEl) reasonEl.value = status.manualReason || '';
 
+            // Populate quick multi-month bulk picker for this FY (pre-selecting the clicked month)
+            const bulkGrid = document.getElementById('socMonthBulkPickerGrid');
+            if (bulkGrid) {
+                bulkGrid.innerHTML = SOC_FY_MONTH_ORDER.map(mn => {
+                    const isPrimary = (mn === mNum);
+                    const mSt = getSocietyMonthPaymentStatus(record, mn);
+                    const lbl = getSocietyMonthShortWithYear(cleanYear, mn);
+                    const statusDot = mSt.isPaid ? '<span class="ml-0.5 text-[9px] text-emerald-600">&#10003;</span>' : '';
+                    return `<label class="flex items-center justify-center gap-1 px-1.5 py-1 rounded border text-[10px] font-bold cursor-pointer select-none transition ${isPrimary ? 'bg-emerald-100 border-emerald-500 text-emerald-950' : 'bg-white border-gray-300 text-gray-700 hover:border-emerald-400'}">
+                        <input type="checkbox" class="soc-bulk-month-chk accent-emerald-700 w-3 h-3" value="${mn}" ${isPrimary ? 'checked' : ''}>
+                        <span>${lbl}</span>${statusDot}
+                    </label>`;
+                }).join('');
+            }
+
             document.getElementById('modalSocietyMonthStatus').classList.remove('hidden');
         };
 
@@ -14323,26 +14507,45 @@ const SOC_MONTH_SHORT_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 
 
             if (!socName || !(mNum >= 1 && mNum <= 12)) return;
 
-            const { record } = ensureSocietyBillRecord(socName, yearStr);
+            // Collect all checked months from the bulk picker (always falling back to the clicked month)
+            const checkedMonths = Array.from(document.querySelectorAll('#socMonthBulkPickerGrid .soc-bulk-month-chk:checked'))
+                .map(el => parseInt(el.value, 10))
+                .filter(n => n >= 1 && n <= 12);
+            const targetMonths = checkedMonths.length > 0 ? checkedMonths : [mNum];
+
+            const { dataKey, record } = ensureSocietyBillRecord(socName, yearStr);
             if (!record.manualMonths || typeof record.manualMonths !== 'object') {
                 record.manualMonths = {};
             }
-            const mKey = `M${mNum}`;
-            if (isPaid || reason) {
-                record.manualMonths[mKey] = {
-                    paid: isPaid,
-                    reason: reason,
-                    updatedAt: new Date().toISOString()
-                };
-            } else {
-                delete record.manualMonths[mKey];
-            }
+            const nowIso = new Date().toISOString();
+            targetMonths.forEach(tm => {
+                const mKey = `M${tm}`;
+                if (isPaid || reason) {
+                    record.manualMonths[mKey] = {
+                        paid: isPaid,
+                        reason: reason,
+                        updatedAt: nowIso
+                    };
+                } else {
+                    delete record.manualMonths[mKey];
+                }
+            });
 
+            // Persist immediately to both the dedicated protected node (portalData/societyManualMonths) and portalData/socBills
+            const updatedManualMap = extractSocietyManualMonthsMap(societyBillsData);
+            try {
+                const cleanKeyManual = updatedManualMap[dataKey] || null;
+                await set(dbRef(db, `portalData/societyManualMonths/${dataKey}`), cleanKeyManual);
+            } catch (e) {
+                console.warn('Direct societyManualMonths write warning:', e);
+            }
             await saveCloudData();
+
+            const monthLabels = targetMonths.map(tm => getSocietyMonthShortWithYear(yearStr, tm)).join(', ');
             await recordDawatEstatesNotification(
                 'society',
                 'manual-month-status',
-                `Updated ${getSocietyMonthFullWithYear(yearStr, mNum)} (${formatSocietyFyLabel(yearStr)}) status for "${socName}" — ${isPaid ? 'Marked Paid' : 'Unmarked'}${reason ? ` (Reason: ${reason})` : ''}`
+                `Updated ${monthLabels} (${formatSocietyFyLabel(yearStr)}) status for "${socName}" — ${isPaid ? 'Marked Paid' : 'Unmarked'}${reason ? ` (Reason: ${reason})` : ''}`
             );
 
             closeModal('modalSocietyMonthStatus');
@@ -21087,6 +21290,7 @@ await recordDawatEstatesNotification(
                     maint: maintLogs,
                     bills: vacantBills,
                     socBills: societyBillsData,
+                    societyManualMonths: extractSocietyManualMonthsMap(societyBillsData),
                     users: usersList,
                     watiConfig: watiConfig,
                     estate_assets: estateAssetsData,
@@ -21154,7 +21358,13 @@ await recordDawatEstatesNotification(
                     if (Array.isArray(src.maint)) maintLogs = src.maint;
                     if (src.miqaat && typeof src.miqaat === 'object') miqaatData = src.miqaat;
                     if (src.bills && typeof src.bills === 'object') vacantBills = src.bills;
-                    if (src.socBills && typeof src.socBills === 'object') societyBillsData = normalizeSocietyBillsData(src.socBills);
+                    if (src.socBills && typeof src.socBills === 'object') {
+                        const restoredSoc = resolveAuthoritativeSocietyManualMonths(
+                            normalizeSocietyBillsData(src.socBills),
+                            src.societyManualMonths
+                        );
+                        societyBillsData = restoredSoc.socBills;
+                    }
                     if (src.users !== undefined) usersList = normalizeUsersList(src.users);
                     if (src.watiConfig !== undefined) watiConfig = normalizeWatiConfig(src.watiConfig);
                     if (src.estate_assets !== undefined) estateAssetsData = normalizeEstateAssetsList(src.estate_assets);

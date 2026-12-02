@@ -11,7 +11,37 @@
     const DEFAULT_HIJRI_YEAR = '1448';
 
     const CHECKLIST_STATUSES = ['Pending', 'Order placed / Work Started', 'Completed'];
-    const CHECKLIST_PRIORITIES = ['Low', 'Medium', 'High', 'Urgent'];
+    const CHECKLIST_PRIORITIES = ['Urgent', 'High', 'Medium', 'Low'];
+    const PRIORITY_SORT_WEIGHT = { 'Urgent': 0, 'High': 1, 'Medium': 2, 'Low': 3 };
+    const MIQAAT_SUBHEADER_LABELS = {
+        'dashboard': 'Dashboard',
+        'checklist': 'Work Checklist',
+        'events-details': 'Miqaat Events Details',
+        'budget': 'Imtehan Budget',
+        'daily-events': 'Aqa Maula – Daily Events'
+    };
+
+    function sortChecklistTasks(tasks) {
+        return [...(tasks || [])].sort((a, b) => {
+            const aDone = normalizeChecklistStatus(a?.status) === 'Completed' ? 1 : 0;
+            const bDone = normalizeChecklistStatus(b?.status) === 'Completed' ? 1 : 0;
+            if (aDone !== bDone) return aDone - bDone;
+            const aW = Object.prototype.hasOwnProperty.call(PRIORITY_SORT_WEIGHT, a?.priority) ? PRIORITY_SORT_WEIGHT[a.priority] : 2;
+            const bW = Object.prototype.hasOwnProperty.call(PRIORITY_SORT_WEIGHT, b?.priority) ? PRIORITY_SORT_WEIGHT[b.priority] : 2;
+            return aW - bW;
+        });
+    }
+
+    function recordMiqaatIntimation(payload) {
+        try {
+            const bridge = getBridge();
+            if (bridge && typeof bridge.recordNotification === 'function') {
+                return bridge.recordNotification(payload);
+            }
+        } catch (err) {
+            console.warn('Miqaat intimation record failed:', err);
+        }
+    }
     const DEFAULT_BUDGET_CATEGORIES = [
         'Decor & Lighting',
         'Furnishings',
@@ -750,6 +780,22 @@
             body.view-only-mode .miqaat-edit-only {
                 display: none !important;
             }
+            @media (min-width: 769px) {
+                #miqaatChecklistOverviewModal > div,
+                #miqaatLastYearModal > div,
+                #miqaatFullBudgetModal > div,
+                body.pwa-mode #miqaatChecklistOverviewModal > div,
+                body.pwa-mode #miqaatLastYearModal > div,
+                body.pwa-mode #miqaatFullBudgetModal > div {
+                    width: 98vw !important;
+                    max-width: 98vw !important;
+                    padding: 0 !important;
+                }
+                body.pwa-mode #miqaatIntimationModal > div {
+                    max-width: 46rem !important;
+                    padding: 0 !important;
+                }
+            }
         `;
         document.head.appendChild(style);
     }
@@ -794,22 +840,27 @@
                             <button type="button" data-subtab="dashboard" class="miqaat-subtab-btn active px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-sm font-bold border transition flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2">
                                 <i class="fa-solid fa-gauge-high shrink-0"></i>
                                 <span class="whitespace-normal break-words text-center sm:text-left leading-tight">Dashboard</span>
+                                <span id="miqaatSubBadge-dashboard" class="hidden ml-1 bg-red-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-red-200 leading-none"></span>
                             </button>
                             <button type="button" data-subtab="checklist" class="miqaat-subtab-btn px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-sm font-bold border transition flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2">
                                 <i class="fa-solid fa-list-check shrink-0"></i>
                                 <span class="whitespace-normal break-words text-center sm:text-left leading-tight">Work Checklist</span>
+                                <span id="miqaatSubBadge-checklist" class="hidden ml-1 bg-red-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-red-200 leading-none"></span>
                             </button>
                             <button type="button" data-subtab="events-details" class="miqaat-subtab-btn px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-sm font-bold border transition flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2">
                                 <i class="fa-solid fa-clipboard-list shrink-0"></i>
                                 <span class="whitespace-normal break-words text-center sm:text-left leading-tight">Miqaat Events Details</span>
+                                <span id="miqaatSubBadge-events-details" class="hidden ml-1 bg-red-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-red-200 leading-none"></span>
                             </button>
                             <button type="button" data-subtab="budget" class="miqaat-subtab-btn px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-sm font-bold border transition flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2">
                                 <i class="fa-solid fa-indian-rupee-sign shrink-0"></i>
                                 <span class="whitespace-normal break-words text-center sm:text-left leading-tight">Imtehan Budget</span>
+                                <span id="miqaatSubBadge-budget" class="hidden ml-1 bg-red-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-red-200 leading-none"></span>
                             </button>
                             <button type="button" data-subtab="daily-events" class="miqaat-subtab-btn col-span-2 sm:col-span-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-sm font-bold border transition flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2">
                                 <i class="fa-solid fa-star-and-crescent shrink-0"></i>
                                 <span class="whitespace-normal break-words text-center sm:text-left leading-tight">Aqa Maula – Daily Events</span>
+                                <span id="miqaatSubBadge-daily-events" class="hidden ml-1 bg-red-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-red-200 leading-none"></span>
                             </button>
                         </div>
                     </div>
@@ -836,6 +887,7 @@
                     activeSubTab = btn.getAttribute('data-subtab');
                     updateSubTabButtonStyles();
                     renderActiveTab();
+                    openSubHeaderIntimationsIfAny(activeSubTab);
                 });
             });
 
@@ -860,7 +912,7 @@
         root.id = 'miqaatModalsRoot';
         root.innerHTML = `
             <!-- Generic Form Modal (Venue / Timetable / Checklist / Event Details / Budget Row / Category / Daily Event) -->
-            <div id="miqaatFormModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3 sm:p-4">
+            <div id="miqaatFormModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden z-[60] flex items-center justify-center p-3 sm:p-4">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border border-emerald-200">
                     <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
                         <h3 id="miqaatFormModalTitle" class="text-base sm:text-lg font-bold flex items-center gap-2"></h3>
@@ -879,8 +931,8 @@
             </div>
 
             <!-- Work Checklist Overview Modal (Triggered by clicking KPI cards) -->
-            <div id="miqaatChecklistOverviewModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden z-50 flex items-center justify-center p-2 sm:p-4">
-                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden border-2 border-emerald-700">
+            <div id="miqaatChecklistOverviewModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden z-50 flex items-center justify-center p-1 sm:p-2">
+                <div class="bg-white rounded-2xl shadow-2xl w-[98vw] max-w-none max-h-[94vh] flex flex-col overflow-hidden border-2 border-emerald-700">
                     <div class="bg-emerald-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h3 id="miqaatChecklistOverviewTitle" class="text-base sm:text-lg font-bold flex items-center gap-2"></h3>
@@ -889,13 +941,18 @@
                         <button type="button" onclick="window.MiqaatModule.closeModal('miqaatChecklistOverviewModal')" class="text-emerald-200 hover:text-white text-2xl leading-none px-2">&times;</button>
                     </div>
                     <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
-                        <div class="relative flex-1 min-w-[200px] max-w-sm">
+                        <div class="relative flex-1 min-w-[200px] max-w-md">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
                             <input type="text" id="miqaatChecklistOverviewSearchInput" placeholder="Search user, category, task..."
                                 oninput="window.MiqaatModule.setChecklistOverviewSearch(this.value)"
                                 class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         </div>
-                        <span id="miqaatChecklistOverviewCountBadge" class="text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-1 rounded-full">0 Tasks</span>
+                        <div class="flex items-center gap-2.5">
+                            <span id="miqaatChecklistOverviewCountBadge" class="text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-1 rounded-full">0 Tasks</span>
+                            <button type="button" id="miqaatChecklistOverviewAddBtn" onclick="window.MiqaatModule.openChecklistModal()" class="miqaat-edit-only px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i><span>Add Task</span>
+                            </button>
+                        </div>
                     </div>
                     <div id="miqaatChecklistOverviewBody" class="p-3 sm:p-4 overflow-auto flex-1"></div>
                     <div class="bg-gray-50 px-5 py-3 border-t border-gray-200 flex justify-end">
@@ -990,8 +1047,8 @@
             </div>
 
             <!-- Last Year Events Reference Modal -->
-            <div id="miqaatLastYearModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden z-50 flex items-center justify-center p-2 sm:p-3">
-                <div class="bg-white rounded-2xl shadow-2xl w-[96vw] max-w-[1600px] max-h-[92vh] flex flex-col overflow-hidden border border-emerald-300">
+            <div id="miqaatLastYearModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden z-50 flex items-center justify-center p-1 sm:p-2">
+                <div class="bg-white rounded-2xl shadow-2xl w-[98vw] max-w-none max-h-[94vh] flex flex-col overflow-hidden border-2 border-emerald-700">
                     <div class="bg-emerald-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
@@ -1004,6 +1061,28 @@
                     </div>
                     <div class="px-5 pt-3 border-b border-gray-200 flex gap-2 bg-gray-50" id="miqaatLastYearTabs"></div>
                     <div id="miqaatLastYearBody" class="p-4 sm:p-5 overflow-auto flex-1"></div>
+                </div>
+            </div>
+
+            <!-- Miqaat Intimations Pop-Up Modal -->
+            <div id="miqaatIntimationModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden z-[70] flex items-center justify-center p-3 sm:p-4">
+                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border-2 border-emerald-700">
+                    <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+                        <div>
+                            <h3 id="miqaatIntimationTitle" class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                                <i class="fa-solid fa-bell text-amber-300"></i>
+                                <span>Miqaat Intimation</span>
+                            </h3>
+                            <p id="miqaatIntimationSubtitle" class="text-xs text-emerald-200 mt-0.5"></p>
+                        </div>
+                        <button type="button" onclick="window.MiqaatModule.closeModal('miqaatIntimationModal')" class="text-emerald-200 hover:text-white text-2xl leading-none px-2">&times;</button>
+                    </div>
+                    <div id="miqaatIntimationBody" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 bg-gray-50"></div>
+                    <div class="bg-white px-5 py-3 border-t border-gray-200 flex justify-end">
+                        <button type="button" onclick="window.MiqaatModule.closeModal('miqaatIntimationModal')" class="px-5 py-2 rounded-lg text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
+                            Acknowledge &amp; Close
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
@@ -1565,7 +1644,7 @@
                 ${sortedUsers.map(u => renderUserTaskTable(
                     u.name,
                     u.role === 'Admin' ? 'Admin • Authorized Miqaat User' : 'Authorized Miqaat User',
-                    tasksByUser.get(u.email) || [],
+                    sortChecklistTasks(tasksByUser.get(u.email) || []),
                     u.email === curUser.email,
                     u.email,
                     false
@@ -1574,7 +1653,7 @@
                 ${Array.from(unassignedByName.entries()).map(([name, tasks]) => renderUserTaskTable(
                     name,
                     'Use the Reassign dropdown on any row to move tasks to an authorized portal user',
-                    tasks,
+                    sortChecklistTasks(tasks),
                     false,
                     '',
                     true
@@ -1618,8 +1697,20 @@
                 : `Filtered by status: ${checklistOverviewMode}`;
         }
 
+        const addBtnEl = document.getElementById('miqaatChecklistOverviewAddBtn');
+        if (addBtnEl) {
+            addBtnEl.classList.toggle('hidden', readonly);
+        }
+
+        const curUser = getCurrentUserInfo();
+        const sortedUsers = [...authUsers].sort((a, b) => {
+            if (a.email === curUser.email) return -1;
+            if (b.email === curUser.email) return 1;
+            return a.name.localeCompare(b.name);
+        });
+
         const q = checklistOverviewSearch.trim().toLowerCase();
-        const matchedTasks = allTasks.filter(t => {
+        const matchedTasks = sortChecklistTasks(allTasks.filter(t => {
             const normStatus = normalizeChecklistStatus(t.status);
             if (checklistOverviewMode !== 'all' && normStatus !== checklistOverviewMode) return false;
             if (q) {
@@ -1628,7 +1719,7 @@
                 if (!hay.includes(q)) return false;
             }
             return true;
-        });
+        }));
 
         if (badgeEl) {
             badgeEl.textContent = `${matchedTasks.length} Task${matchedTasks.length === 1 ? '' : 's'}`;
@@ -1639,24 +1730,27 @@
                 <table class="w-full text-xs sm:text-sm">
                     <thead class="bg-slate-800 text-white text-[11px] uppercase tracking-wider">
                         <tr>
-                            <th class="px-3 py-2.5 text-center w-14">Sr No</th>
+                            <th class="px-3 py-2.5 text-center w-12">Sr No</th>
                             <th class="px-3 py-2.5 text-left w-44">User Name</th>
                             <th class="px-3 py-2.5 text-left w-40">Category / Area</th>
-                            <th class="px-3 py-2.5 text-left min-w-[220px]">Task Description</th>
+                            <th class="px-3 py-2.5 text-left min-w-[240px]">Task Description</th>
                             <th class="px-3 py-2.5 text-left w-44">Collaborators / Coordinators</th>
                             <th class="px-3 py-2.5 text-left w-36">Quantity / Specs</th>
                             <th class="px-3 py-2.5 text-center w-48">Status</th>
-                            <th class="px-3 py-2.5 text-center w-24">Priority</th>
+                            <th class="px-3 py-2.5 text-center w-28">Priority</th>
+                            ${!readonly ? '<th class="px-3 py-2.5 text-left w-52 miqaat-edit-only">Reassign / Actions</th>' : ''}
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         ${matchedTasks.length === 0 ? `
                             <tr>
-                                <td colspan="8" class="px-4 py-8 text-center text-gray-400 italic">No tasks found for this filter.</td>
+                                <td colspan="${readonly ? 8 : 9}" class="px-4 py-8 text-center text-gray-400 italic">No tasks found for this filter.</td>
                             </tr>
                         ` : matchedTasks.map((t, idx) => {
                             const userName = resolveChecklistTaskUserName(t, authUsers);
+                            const matchedEmail = matchTaskToUser(t, authUsers);
                             const normStatus = normalizeChecklistStatus(t.status);
+                            const curPriority = t.priority || 'Medium';
                             return `
                                 <tr class="hover:bg-emerald-50/40 transition ${normStatus === 'Completed' ? 'bg-emerald-50/30' : ''}">
                                     <td class="px-3 py-2.5 text-center font-bold text-gray-600">${idx + 1}</td>
@@ -1673,8 +1767,26 @@
                                         ` : `<span class="text-xs font-bold rounded-full px-2.5 py-1 border ${getStatusBadgeClasses(normStatus)}">${escapeHtml(normStatus)}</span>`}
                                     </td>
                                     <td class="px-3 py-2.5 text-center">
-                                        <span class="text-xs font-bold rounded-full px-2.5 py-1 border ${getPriorityBadgeClasses(t.priority)}">${escapeHtml(t.priority || 'Medium')}</span>
+                                        ${!readonly ? `
+                                            <select onchange="window.MiqaatModule.updateChecklistField('${t.id}', 'priority', this.value)" class="text-xs font-bold rounded-full px-2.5 py-1 border cursor-pointer focus:outline-none ${getPriorityBadgeClasses(curPriority)}">
+                                                ${CHECKLIST_PRIORITIES.map(pr => `<option value="${pr}" ${curPriority === pr ? 'selected' : ''}>${pr}</option>`).join('')}
+                                            </select>
+                                        ` : `<span class="text-xs font-bold rounded-full px-2.5 py-1 border ${getPriorityBadgeClasses(curPriority)}">${escapeHtml(curPriority)}</span>`}
                                     </td>
+                                    ${!readonly ? `
+                                        <td class="px-3 py-2.5 miqaat-edit-only">
+                                            <div class="flex items-center gap-1.5">
+                                                <select title="Reassign task to another authorized user"
+                                                    onchange="if(this.value) window.MiqaatModule.reassignChecklistTask('${t.id}', this.value)"
+                                                    class="text-xs border border-gray-300 rounded-md px-2 py-1 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 max-w-[140px]">
+                                                    <option value="">Move to user...</option>
+                                                    ${sortedUsers.map(u => `<option value="${escapeHtml(u.email)}" ${u.email === matchedEmail ? 'disabled' : ''}>${escapeHtml(u.name)}</option>`).join('')}
+                                                </select>
+                                                <button type="button" onclick="window.MiqaatModule.openChecklistModal('${t.id}')" class="text-blue-600 hover:bg-blue-50 p-1.5 rounded" title="Edit Task"><i class="fa-solid fa-pen-to-square"></i></button>
+                                                <button type="button" onclick="window.MiqaatModule.deleteChecklistTask('${t.id}')" class="text-red-600 hover:bg-red-50 p-1.5 rounded" title="Delete Task"><i class="fa-solid fa-trash"></i></button>
+                                            </div>
+                                        </td>
+                                    ` : ''}
                                 </tr>
                             `;
                         }).join('')}
@@ -2151,6 +2263,12 @@
                     yr.venues[gender].push({ id: genId('v_' + gender), name, studentCount });
                 }
                 await persistData(existing ? 'Venue updated.' : 'Venue added.');
+                await recordMiqaatIntimation({
+                    subHeader: 'dashboard',
+                    actionType: existing ? 'venue-updated' : 'venue-added',
+                    recipientScope: 'all',
+                    detailText: `${existing ? 'Updated' : 'Added'} ${gender === 'male' ? 'Male' : 'Female'} venue "${form.name.value.trim()}" (${selectedHijriYear}H)`
+                });
                 renderActiveTab();
             }
         );
@@ -2163,6 +2281,12 @@
         if (!v) return;
         v.studentCount = Math.max(0, Number(val) || 0);
         await persistData('Venue student count updated.');
+        await recordMiqaatIntimation({
+            subHeader: 'dashboard',
+            actionType: 'venue-updated',
+            recipientScope: 'all',
+            detailText: `Updated student count for venue "${v.name}" to ${v.count} (${selectedHijriYear}H)`
+        });
         renderActiveTab();
     }
 
@@ -2267,6 +2391,12 @@
                 }
 
                 await persistData(existing ? 'Timetable & Daily Events updated.' : 'Exam date added & reflected in Daily Events.');
+                await recordMiqaatIntimation({
+                    subHeader: 'dashboard',
+                    actionType: existing ? 'timetable-updated' : 'timetable-added',
+                    recipientScope: 'all',
+                    detailText: `${existing ? 'Updated' : 'Added'} Imtehaan Timetable entry for ${form.englishDate.value || form.hijriDate.value} (${selectedHijriYear}H)`
+                });
                 renderActiveTab();
             }
         );
@@ -2348,12 +2478,42 @@
                     status: normalizeChecklistStatus(form.status.value),
                     priority: form.priority.value
                 };
+                const prevStatus = existing ? normalizeChecklistStatus(existing.status) : null;
+                const prevAssigneeEmail = existing ? matchTaskToUser(existing, authUsers) : null;
                 if (existing) {
                     Object.assign(existing, payload);
                 } else {
                     yr.checklist.push(payload);
                 }
                 await persistData(existing ? 'Task updated.' : 'Task added.');
+                const assigneeLabel = payload.assigneeName || chosenEmail || 'Unassigned';
+                if (!existing) {
+                    await recordMiqaatIntimation({
+                        subHeader: 'checklist',
+                        actionType: 'task-assigned',
+                        recipientScope: 'admins_and_target',
+                        targetUserEmails: chosenEmail ? [chosenEmail] : [],
+                        detailText: `New task assigned to ${assigneeLabel}: "${payload.description}" [Priority: ${payload.priority}] (${selectedHijriYear}H)`
+                    });
+                } else {
+                    if (prevStatus !== payload.status) {
+                        await recordMiqaatIntimation({
+                            subHeader: 'checklist',
+                            actionType: 'status-updated',
+                            recipientScope: 'admins_only',
+                            detailText: `Work status updated to "${payload.status}" for "${payload.description}" (Assignee: ${assigneeLabel}, ${selectedHijriYear}H)`
+                        });
+                    }
+                    if (chosenEmail && chosenEmail !== prevAssigneeEmail) {
+                        await recordMiqaatIntimation({
+                            subHeader: 'checklist',
+                            actionType: 'task-assigned',
+                            recipientScope: 'admins_and_target',
+                            targetUserEmails: [chosenEmail],
+                            detailText: `Task assigned to ${assigneeLabel}: "${payload.description}" [Priority: ${payload.priority}] (${selectedHijriYear}H)`
+                        });
+                    }
+                }
                 renderActiveTab();
             }
         );
@@ -2364,8 +2524,31 @@
         const yr = getYearData(selectedHijriYear);
         const task = yr.checklist.find(t => t.id === taskId);
         if (!task) return;
-        task[field] = field === 'status' ? normalizeChecklistStatus(value) : value;
+        const prevVal = field === 'status' ? normalizeChecklistStatus(task.status) : task[field];
+        const nextVal = field === 'status' ? normalizeChecklistStatus(value) : value;
+        task[field] = nextVal;
         await persistData(`Task ${field} updated.`);
+        if (prevVal !== nextVal) {
+            const authUsers = getAuthorizedUsers();
+            const assigneeName = resolveChecklistTaskUserName(task, authUsers);
+            if (field === 'status') {
+                await recordMiqaatIntimation({
+                    subHeader: 'checklist',
+                    actionType: 'status-updated',
+                    recipientScope: 'admins_only',
+                    detailText: `Work status updated to "${nextVal}" for "${task.description}" (Assignee: ${assigneeName}, ${selectedHijriYear}H)`
+                });
+            } else if (field === 'priority') {
+                const targetEmail = matchTaskToUser(task, authUsers);
+                await recordMiqaatIntimation({
+                    subHeader: 'checklist',
+                    actionType: 'priority-updated',
+                    recipientScope: 'admins_and_target',
+                    targetUserEmails: targetEmail && targetEmail !== '__unassigned__' ? [targetEmail] : [],
+                    detailText: `Task priority changed to "${nextVal}" for "${task.description}" (Assignee: ${assigneeName}, ${selectedHijriYear}H)`
+                });
+            }
+        }
         renderActiveTab();
     }
 
@@ -2378,14 +2561,30 @@
         task.assigneeEmail = targetUser.email;
         task.assigneeName = targetUser.name;
         await persistData(`Task reassigned to ${targetUser.name}.`);
+        await recordMiqaatIntimation({
+            subHeader: 'checklist',
+            actionType: 'task-assigned',
+            recipientScope: 'admins_and_target',
+            targetUserEmails: [targetUser.email],
+            detailText: `New task assigned to ${targetUser.name}: "${task.description}" [Priority: ${task.priority || 'Medium'}] (${selectedHijriYear}H)`
+        });
         renderActiveTab();
     }
 
     async function deleteChecklistTask(taskId) {
         if (isViewOnly() || !confirm('Delete this checklist task?')) return;
         const yr = getYearData(selectedHijriYear);
+        const existing = yr.checklist.find(t => t.id === taskId);
         yr.checklist = yr.checklist.filter(t => t.id !== taskId);
         await persistData('Checklist task deleted.');
+        if (existing) {
+            await recordMiqaatIntimation({
+                subHeader: 'checklist',
+                actionType: 'task-deleted',
+                recipientScope: 'admins_only',
+                detailText: `Checklist task deleted: "${existing.description}" (${selectedHijriYear}H)`
+            });
+        }
         renderActiveTab();
     }
 
@@ -2465,6 +2664,14 @@
                 }
 
                 await persistData(`Imported ${imported.length} checklist tasks into ${selectedHijriYear}H.`);
+                const importedTargetEmails = Array.from(new Set(imported.map(t => (t.assigneeEmail || '').trim().toLowerCase()).filter(Boolean)));
+                await recordMiqaatIntimation({
+                    subHeader: 'checklist',
+                    actionType: 'task-assigned',
+                    recipientScope: 'admins_and_target',
+                    targetUserEmails: importedTargetEmails,
+                    detailText: `Imported ${imported.length} checklist task${imported.length === 1 ? '' : 's'} into ${selectedHijriYear}H`
+                });
                 renderActiveTab();
             } catch (err) {
                 console.error(err);
@@ -2543,6 +2750,12 @@
                     yr[sectionKey].push(payload);
                 }
                 await persistData(existing ? 'Event entry updated.' : 'Event entry added.');
+                await recordMiqaatIntimation({
+                    subHeader: 'events-details',
+                    actionType: existing ? 'event-updated' : 'event-added',
+                    recipientScope: 'all',
+                    detailText: `${existing ? 'Updated' : 'Added'} Miqaat Event "${form.description.value.trim()}" (${selectedHijriYear}H)`
+                });
                 renderActiveTab();
             }
         );
@@ -2555,6 +2768,12 @@
         if (!item) return;
         item.done = Boolean(checked);
         await persistData('Checklist status saved.');
+        await recordMiqaatIntimation({
+            subHeader: 'events-details',
+            actionType: 'event-status-updated',
+            recipientScope: 'all',
+            detailText: `Marked Miqaat Event "${item.description}" as ${checked ? 'Done' : 'Pending'} (${selectedHijriYear}H)`
+        });
     }
 
     async function deleteEventDetailRow(sectionKey, rowId) {
@@ -2676,6 +2895,12 @@
                 }
                 yr.budget = sortBudgetRows(yr.budget);
                 await persistData(existing ? 'Budget row updated.' : 'Budget row added.');
+                await recordMiqaatIntimation({
+                    subHeader: 'budget',
+                    actionType: existing ? 'budget-updated' : 'budget-added',
+                    recipientScope: 'all',
+                    detailText: `${existing ? 'Updated' : 'Added'} Imtehan Budget item "${form.itemDetails.value.trim()}" (${selectedHijriYear}H)`
+                });
                 renderActiveTab();
             }
         );
@@ -2825,6 +3050,12 @@
             }));
         yr.budget = sortBudgetRows(cleaned);
         await persistData(`Saved all ${yr.budget.length} budget rows.`);
+        await recordMiqaatIntimation({
+            subHeader: 'budget',
+            actionType: 'budget-grid-saved',
+            recipientScope: 'all',
+            detailText: `Updated Imtehan Budget full grid (${yr.budget.length} rows, ${selectedHijriYear}H)`
+        });
         closeModal('miqaatFullBudgetModal');
         renderActiveTab();
     }
@@ -3045,6 +3276,12 @@
                     yr.dailyEvents.push(payload);
                 }
                 await persistData(existing ? 'Daily event updated.' : 'Date added to Daily Events.');
+                await recordMiqaatIntimation({
+                    subHeader: 'daily-events',
+                    actionType: existing ? 'daily-event-updated' : 'daily-event-added',
+                    recipientScope: 'all',
+                    detailText: `${existing ? 'Updated' : 'Added'} Aqa Maula Daily Event for ${form.englishDate.value || form.hijriDate.value} (${selectedHijriYear}H)`
+                });
                 renderActiveTab();
             }
         );
@@ -3163,17 +3400,198 @@
     // PUBLIC API EXPOSED TO index.html
     // =========================================================================
 
+
+    // =========================================================================
+    // MIQAAT INTIMATIONS (Module-Open + Sub-Header-Specific Pop-Ups & Badges)
+    // =========================================================================
+
+    function updateNotificationBadges() {
+        const bridge = getBridge();
+        if (!bridge || typeof bridge.getUnseenNotifications !== 'function') return;
+        Object.keys(MIQAAT_SUBHEADER_LABELS).forEach(subKey => {
+            const el = document.getElementById(`miqaatSubBadge-${subKey}`);
+            if (!el) return;
+            const list = bridge.getUnseenNotifications(subKey) || [];
+            if (list.length > 0) {
+                el.textContent = String(list.length);
+                el.classList.remove('hidden');
+            } else {
+                el.textContent = '';
+                el.classList.add('hidden');
+            }
+        });
+    }
+
+    function renderIntimationListHtml(items) {
+        return items.map(n => {
+            const badgeColor = n.actionType === 'status-updated'
+                ? 'bg-blue-100 text-blue-900 border-blue-200'
+                : (n.actionType === 'task-assigned'
+                    ? 'bg-amber-100 text-amber-950 border-amber-300'
+                    : 'bg-emerald-100 text-emerald-900 border-emerald-200');
+            const badgeText = n.actionType === 'status-updated'
+                ? 'Work Status Updated'
+                : (n.actionType === 'task-assigned'
+                    ? 'New Task Assigned'
+                    : (MIQAAT_SUBHEADER_LABELS[n.subHeader] || 'Update'));
+            return `
+                <div class="bg-white rounded-xl border border-gray-200 p-3.5 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${badgeColor}">${escapeHtml(badgeText)}</span>
+                        <span class="text-[11px] text-gray-500 font-medium">${escapeHtml(n.createdAt || '')}</span>
+                    </div>
+                    <p class="text-sm font-semibold text-gray-900 leading-snug">${escapeHtml(n.detailText || '')}</p>
+                    <p class="text-xs text-gray-500 mt-1"><i class="fa-solid fa-user-pen mr-1 text-emerald-700"></i>By ${escapeHtml(n.actorName || n.actorEmail || 'Team Member')}</p>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function openModuleEntryIntimations(forceRefresh = true) {
+        ensureUiMounted();
+        ensureModalsMounted();
+        const bridge = getBridge();
+        if (!bridge || typeof bridge.getUnseenNotifications !== 'function') return;
+
+        if (forceRefresh && typeof bridge.refreshNotificationsFromCloud === 'function') {
+            await bridge.refreshNotificationsFromCloud();
+        }
+        updateNotificationBadges();
+
+        const allUnseen = bridge.getUnseenNotifications() || [];
+        if (allUnseen.length === 0) return;
+
+        const activeUnseen = allUnseen.filter(n => (n.subHeader || 'dashboard') === activeSubTab);
+        const otherBySub = new Map();
+        allUnseen.forEach(n => {
+            const sub = n.subHeader || 'dashboard';
+            if (sub === activeSubTab) return;
+            if (!otherBySub.has(sub)) otherBySub.set(sub, []);
+            otherBySub.get(sub).push(n);
+        });
+
+        const modalEl = document.getElementById('miqaatIntimationModal');
+        const titleEl = document.getElementById('miqaatIntimationTitle');
+        const subEl = document.getElementById('miqaatIntimationSubtitle');
+        const bodyEl = document.getElementById('miqaatIntimationBody');
+        if (!modalEl || !bodyEl) return;
+
+        const activeLabel = MIQAAT_SUBHEADER_LABELS[activeSubTab] || activeSubTab;
+        titleEl.innerHTML = `<i class="fa-solid fa-bell text-amber-300"></i> <span>Miqaat Intimations (${allUnseen.length} New)</span>`;
+        subEl.textContent = activeUnseen.length > 0
+            ? `Showing updates for ${activeLabel} and pending intimations in other sub-headers.`
+            : 'You have new intimations in the Miqaat sub-headers below. Open each sub-header to view its specific intimation.';
+
+        let htmlParts = [];
+        if (activeUnseen.length > 0) {
+            htmlParts.push(`
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">
+                            <i class="fa-solid fa-circle-dot text-emerald-600 mr-1"></i>${escapeHtml(activeLabel)} (${activeUnseen.length})
+                        </h4>
+                    </div>
+                    ${renderIntimationListHtml(activeUnseen)}
+                </div>
+            `);
+        }
+
+        if (otherBySub.size > 0) {
+            const rows = Array.from(otherBySub.entries()).map(([subKey, list]) => {
+                const lbl = MIQAAT_SUBHEADER_LABELS[subKey] || subKey;
+                return `
+                    <div class="bg-white rounded-xl border border-amber-200 p-3 flex items-center justify-between gap-3 shadow-xs">
+                        <div>
+                            <div class="text-sm font-extrabold text-gray-900">${escapeHtml(lbl)}</div>
+                            <div class="text-xs text-amber-800 font-semibold">${list.length} unseen intimation${list.length === 1 ? '' : 's'}</div>
+                        </div>
+                        <button type="button" onclick="window.MiqaatModule.closeModal('miqaatIntimationModal'); window.MiqaatModule.switchSubTab('${subKey}');"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 shrink-0 shadow-xs">
+                            Open ${escapeHtml(lbl)} <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            htmlParts.push(`
+                <div class="space-y-2 ${activeUnseen.length > 0 ? 'pt-3 border-t border-gray-200' : ''}">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">
+                        <i class="fa-solid fa-layer-group text-amber-600 mr-1"></i>Pending Sub-Header Intimations
+                    </h4>
+                    ${rows}
+                </div>
+            `);
+        }
+
+        bodyEl.innerHTML = htmlParts.join('');
+        modalEl.classList.remove('hidden');
+
+        // Mark ONLY the currently displayed active sub-header intimations as seen.
+        // Other sub-headers stay unseen until the user opens each specific sub-header!
+        if (activeUnseen.length > 0 && typeof bridge.markNotificationsSeen === 'function') {
+            await bridge.markNotificationsSeen(activeUnseen.map(n => n.id));
+            updateNotificationBadges();
+        }
+    }
+
+    async function openSubHeaderIntimationsIfAny(subHeaderKey) {
+        ensureModalsMounted();
+        const bridge = getBridge();
+        if (!bridge || typeof bridge.getUnseenNotifications !== 'function') return;
+
+        const unseen = bridge.getUnseenNotifications(subHeaderKey) || [];
+        updateNotificationBadges();
+        if (unseen.length === 0) return;
+
+        const modalEl = document.getElementById('miqaatIntimationModal');
+        const titleEl = document.getElementById('miqaatIntimationTitle');
+        const subEl = document.getElementById('miqaatIntimationSubtitle');
+        const bodyEl = document.getElementById('miqaatIntimationBody');
+        if (!modalEl || !bodyEl) return;
+
+        const label = MIQAAT_SUBHEADER_LABELS[subHeaderKey] || subHeaderKey;
+        titleEl.innerHTML = `<i class="fa-solid fa-bell text-amber-300"></i> <span>${escapeHtml(label)} — Intimation${unseen.length === 1 ? '' : 's'} (${unseen.length})</span>`;
+        subEl.textContent = `Specific updates recorded under ${label}.`;
+        bodyEl.innerHTML = `<div class="space-y-2.5">${renderIntimationListHtml(unseen)}</div>`;
+        modalEl.classList.remove('hidden');
+
+        if (typeof bridge.markNotificationsSeen === 'function') {
+            await bridge.markNotificationsSeen(unseen.map(n => n.id));
+            updateNotificationBadges();
+        }
+    }
+
+    function onRealtimeNotificationsUpdated() {
+        updateNotificationBadges();
+        const mod = document.getElementById('module-miqaat');
+        if (!mod || mod.classList.contains('hidden')) return;
+        const formModal = document.getElementById('miqaatFormModal');
+        const intModal = document.getElementById('miqaatIntimationModal');
+        if ((formModal && !formModal.classList.contains('hidden')) || (intModal && !intModal.classList.contains('hidden'))) return;
+        openSubHeaderIntimationsIfAny(activeSubTab);
+    }
+
     window.MiqaatModule = {
-        render: renderActiveTab,
+        render: function () {
+            renderActiveTab();
+            updateNotificationBadges();
+        },
+        onModuleOpened: function (forceRefresh = true) {
+            openModuleEntryIntimations(forceRefresh);
+        },
+        onRealtimeNotificationsUpdated,
+        updateNotificationBadges,
         onDataUpdated: function () {
             const mod = document.getElementById('module-miqaat');
             if (mod && !mod.classList.contains('hidden')) {
                 renderActiveTab();
+                updateNotificationBadges();
             }
         },
         switchSubTab: function (tabKey) {
             activeSubTab = tabKey;
+            updateSubTabButtonStyles();
             renderActiveTab();
+            openSubHeaderIntimationsIfAny(tabKey);
         },
         closeModal,
 

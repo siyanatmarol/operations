@@ -1192,6 +1192,19 @@
                 width: 1260px !important;
             }
 
+            body.pwa-mode #miqaatChecklistOverviewModal > div,
+            body.pwa-mode #miqaatLastYearModal > div,
+            body.pwa-mode #miqaatFullBudgetModal > div {
+                width: 98vw !important;
+                max-width: 98vw !important;
+                padding: 0 !important;
+            }
+
+            body.pwa-mode #miqaatIntimationModal > div {
+                max-width: 46rem !important;
+                padding: 0 !important;
+            }
+
             body.pwa-mode footer {
                 padding-bottom: calc(5.8rem + env(safe-area-inset-bottom, 0px)) !important;
                 font-size: 0.75rem !important;
@@ -1302,6 +1315,7 @@
                 <button onclick="switchModule('miqaat')" id="mod-miqaat" class="px-5 py-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-800 rounded-t-lg transition flex items-center space-x-2">
                     <i class="fa-solid fa-mosque text-amber-300"></i>
                     <span>Miqaat</span>
+                    <span id="notifBadgeMiqaat" onclick="event.stopPropagation(); switchModule('miqaat'); window.MiqaatModule?.onModuleOpened?.(true);" class="hidden ml-1.5 bg-red-600 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full shadow-sm border border-red-300 leading-none cursor-pointer" title="Click to view unseen Miqaat intimations"></span>
                 </button>
                 <button onclick="switchModule('admin-access')" id="mod-admin-access" class="px-5 py-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-800 rounded-t-lg transition flex items-center space-x-2 hidden">
                     <i class="fa-solid fa-user-shield"></i>
@@ -4312,6 +4326,7 @@
             <button type="button" onclick="pwaSwitchModule('miqaat')" id="pwa-nav-miqaat" class="pwa-nav-btn text-emerald-300 hover:text-white flex flex-col items-center justify-center space-y-0.5 relative py-1 px-0.5 focus:outline-none">
                 <i class="fa-solid fa-mosque text-sm"></i>
                 <span class="text-[9px] font-bold leading-[1.1] tracking-tight whitespace-normal break-words text-center max-w-full">Miqaat</span>
+                <span id="pwaNotifBadgeMiqaat" class="hidden absolute top-0.5 right-2 bg-red-600 text-white text-[8px] font-extrabold px-1 py-0.2 rounded-full border border-red-200 leading-none"></span>
             </button>
             <button type="button" onclick="pwaSwitchModule('admin-access')" id="pwa-nav-admin-access" class="pwa-nav-btn text-emerald-300 hover:text-white flex flex-col items-center justify-center space-y-0.5 relative py-1 px-0.5 hidden focus:outline-none">
                 <i class="fa-solid fa-user-shield text-sm"></i>
@@ -10487,11 +10502,19 @@ toDate: String(a.toDate || a.eventToDate || a.endDate || a.fromDate || a.startDa
                 if (actorEmail && !seenArr.includes(actorEmail.toLowerCase())) {
                     seenArr.push(actorEmail.toLowerCase());
                 }
+                let targetArr = [];
+                if (Array.isArray(item.targetUserEmails)) {
+                    targetArr = item.targetUserEmails.filter(Boolean).map(e => String(e).trim().toLowerCase());
+                } else if (item.targetUserEmails && typeof item.targetUserEmails === 'object') {
+                    targetArr = Object.values(item.targetUserEmails).filter(Boolean).map(e => String(e).trim().toLowerCase());
+                }
                 return {
                     id: String(item.id || Date.now().toString() + Math.random().toString().slice(2, 6)),
                     module: String(item.module || 'classroom-allocation'),
                     subHeader: String(item.subHeader || ''),
                     subPermission: String(item.subPermission || ''),
+                    recipientScope: String(item.recipientScope || 'all'),
+                    targetUserEmails: Array.from(new Set(targetArr)),
                     actorEmail,
                     actorName: String(item.actorName || ''),
                     actionType: String(item.actionType || ''),
@@ -11512,6 +11535,12 @@ window.loadClassroomsFromCloud = async function() {
                     openModuleNotificationsPopupIfAny('elec-gas-bills');
                 }
             }
+            const miqaatModEl = document.getElementById('module-miqaat');
+            if (miqaatModEl && !miqaatModEl.classList.contains('hidden')) {
+                if (window.MiqaatModule && typeof window.MiqaatModule.onRealtimeNotificationsUpdated === 'function') {
+                    window.MiqaatModule.onRealtimeNotificationsUpdated();
+                }
+            }
         }
 
         const DAWAT_SUBHEADER_META = {
@@ -11524,6 +11553,14 @@ window.loadClassroomsFromCloud = async function() {
             'asset-details': { permNum: 7, label: '7. Asset Details' }
         };
         let currentActiveDawatSubHeader = 'estate-details';
+
+        const MIQAAT_SUBHEADER_META = {
+            'dashboard': { label: 'Dashboard' },
+            'checklist': { label: 'Work Checklist' },
+            'events-details': { label: 'Miqaat Events Details' },
+            'budget': { label: 'Imtehan Budget' },
+            'daily-events': { label: 'Aqa Maula – Daily Events' }
+        };
 
         // -----------------------------------------------------------------------------
         // DEVICE SYSTEM NOTIFICATIONS & APP BADGING (Cross-Platform)
@@ -11617,6 +11654,10 @@ window.loadClassroomsFromCloud = async function() {
             } else if (notif.module === 'faculty-dir') moduleLabel = 'Directory';
             else if (notif.module === 'elec-gas-bills') moduleLabel = 'Electricity & Gas Bills';
             else if (notif.module === 'inventory') moduleLabel = 'Keys Inventory';
+            else if (notif.module === 'miqaat') {
+                const mSub = notif.subHeader && MIQAAT_SUBHEADER_META[notif.subHeader] ? MIQAAT_SUBHEADER_META[notif.subHeader].label : '';
+                moduleLabel = mSub ? `Miqaat (${mSub})` : 'Miqaat';
+            }
 
             const title = `Siyanat Marol — ${moduleLabel} Update`;
             const actor = notif.actorName || notif.actorEmail || 'A user';
@@ -11658,6 +11699,18 @@ window.loadClassroomsFromCloud = async function() {
             if (seenBy.includes(myEmail)) return false;
 
             const modKey = notif.module || 'classroom-allocation';
+            const scope = String(notif.recipientScope || 'all');
+            if (scope === 'admins_only') {
+                return !!isUserAdmin;
+            }
+            if (scope === 'admins_and_target') {
+                if (isUserAdmin) return true;
+                if (!Array.isArray(currentUserModules) || !currentUserModules.includes(modKey)) return false;
+                const targets = Array.isArray(notif.targetUserEmails)
+                    ? notif.targetUserEmails.map(e => String(e).trim().toLowerCase())
+                    : [];
+                return targets.includes(myEmail);
+            }
             if (isUserAdmin) return true;
             if (!Array.isArray(currentUserModules) || !currentUserModules.includes(modKey)) return false;
 
@@ -11716,6 +11769,14 @@ window.loadClassroomsFromCloud = async function() {
                 const unseenSub = getUnseenNotificationsForModule('dawat-estates', subKey);
                 setBadgeElementCount(subBadgeEl, unseenSub.length);
             });
+
+            // Miqaat module badge (aggregated unseen across all sub-headers)
+            const miqaatBadgeEl = document.getElementById('notifBadgeMiqaat');
+            const unseenMiqaatAll = getUnseenNotificationsForModule('miqaat');
+            setBadgeElementCount(miqaatBadgeEl, unseenMiqaatAll.length);
+            if (window.MiqaatModule && typeof window.MiqaatModule.updateNotificationBadges === 'function') {
+                window.MiqaatModule.updateNotificationBadges();
+            }
 
             // Sync OS App Icon Badge count with permitted unseen updates
             updateAppIconBadge();
@@ -12090,6 +12151,99 @@ window.loadClassroomsFromCloud = async function() {
                 window._savingPortalDataTimer = setTimeout(() => {
                     isSavingPortalData = false;
                 }, 2000);
+            }
+        }
+
+        async function recordMiqaatNotification(payload = {}) {
+            if (!currentUser || !currentUser.email) return;
+            const detailText = String(payload.detailText || '').trim();
+            if (!detailText) return;
+            isSavingPortalData = true;
+            const actorEmail = currentUser.email.trim();
+            const actorName = getUserDisplayNameByEmail(actorEmail, currentUser.displayName || '');
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const formattedTime = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            const targetEmails = Array.isArray(payload.targetUserEmails)
+                ? Array.from(new Set(payload.targetUserEmails.filter(Boolean).map(e => String(e).trim().toLowerCase())))
+                : [];
+
+            const newNotif = {
+                id: 'notif_' + Date.now().toString() + '_' + Math.random().toString().slice(2, 6),
+                module: 'miqaat',
+                subHeader: String(payload.subHeader || 'dashboard'),
+                subPermission: '',
+                recipientScope: String(payload.recipientScope || 'all'),
+                targetUserEmails: targetEmails,
+                actorEmail,
+                actorName,
+                actionType: String(payload.actionType || ''),
+                detailText,
+                scheduleSummary: String(payload.scheduleSummary || ''),
+                createdAt: formattedTime,
+                timestamp: Date.now(),
+                seenBy: [actorEmail.toLowerCase()]
+            };
+
+            portalNotificationsData.push(newNotif);
+            updateModuleNotificationBadges();
+
+            try {
+                await Promise.all([
+                    set(dbRef(db, `notifications/${newNotif.id}`), newNotif),
+                    set(dbRef(db, `portalData/notifications/${newNotif.id}`), newNotif),
+                    set(dbRef(db, 'portalData/notifications'), portalNotificationsData),
+                    set(dbRef(db, 'notifications'), portalNotificationsData)
+                ]);
+            } catch (errPersist) {
+                console.error("Error persisting Miqaat notification to cloud:", errPersist);
+            } finally {
+                if (window._savingPortalDataTimer) clearTimeout(window._savingPortalDataTimer);
+                window._savingPortalDataTimer = setTimeout(() => {
+                    isSavingPortalData = false;
+                }, 2000);
+            }
+        }
+
+        async function refreshNotificationsFromCloud() {
+            try {
+                const [portalSnap, notifSnap] = await Promise.all([
+                    get(child(dbRef(db), 'portalData/notifications')).catch(() => null),
+                    get(child(dbRef(db), 'notifications')).catch(() => null)
+                ]);
+                let cloudNotifs = [];
+                if (portalSnap && portalSnap.exists() && portalSnap.val()) {
+                    cloudNotifs = normalizeNotificationsList(portalSnap.val());
+                }
+                if (notifSnap && notifSnap.exists() && notifSnap.val()) {
+                    const rootNotifs = normalizeNotificationsList(notifSnap.val());
+                    cloudNotifs = mergeNotificationsArrays(cloudNotifs, rootNotifs);
+                }
+                if (cloudNotifs.length > 0) {
+                    portalNotificationsData = mergeNotificationsArrays(cloudNotifs, portalNotificationsData);
+                    updateModuleNotificationBadges();
+                }
+            } catch (err) {
+                console.error("Error refreshing notifications from cloud:", err);
+            }
+        }
+
+        async function markNotificationsSeenByIds(notifIds) {
+            if (!currentUser || !currentUser.email || !Array.isArray(notifIds) || notifIds.length === 0) return;
+            const myEmail = currentUser.email.trim().toLowerCase();
+            const idSet = new Set(notifIds.map(String));
+            let updated = false;
+            portalNotificationsData.forEach(notif => {
+                if (!notif || !idSet.has(String(notif.id))) return;
+                if (!Array.isArray(notif.seenBy)) notif.seenBy = [];
+                if (!notif.seenBy.includes(myEmail)) {
+                    notif.seenBy.push(myEmail);
+                    updated = true;
+                }
+            });
+            if (updated) {
+                updateModuleNotificationBadges();
+                await saveNotificationsToCloud();
             }
         }
 
@@ -12800,6 +12954,11 @@ window.loadClassroomsFromCloud = async function() {
                 if (dirtyPortalViewsSet.has('mod:inventory') || dirtyPortalViewsSet.has('keys-sub:' + activeKeysSubTab)) {
                     renderSpecificPortalModule(modName);
                 }
+            } else if (modName === 'miqaat') {
+                renderSpecificPortalModule(modName);
+                if (window.MiqaatModule && typeof window.MiqaatModule.onModuleOpened === 'function') {
+                    window.MiqaatModule.onModuleOpened();
+                }
             } else {
                 renderSpecificPortalModule(modName);
             }
@@ -12816,8 +12975,14 @@ window.loadClassroomsFromCloud = async function() {
             },
             getUsersList: () => usersList || [],
             getCurrentUser: () => currentUser || null,
+            isAdmin: () => !!isUserAdmin,
             isViewOnly: () => isCurrentUserViewOnly('miqaat'),
-            showToast: (msg, isError = false) => showAssetToast(msg, isError)
+            showToast: (msg, isError = false) => showAssetToast(msg, isError),
+            recordNotification: (payload) => recordMiqaatNotification(payload),
+            getUnseenNotifications: (subHeaderKey = null) => getUnseenNotificationsForModule('miqaat', subHeaderKey),
+            markNotificationsSeen: (notifIds) => markNotificationsSeenByIds(notifIds),
+            refreshNotificationsFromCloud: () => refreshNotificationsFromCloud(),
+            updateBadges: () => updateModuleNotificationBadges()
         };
 
         function switchSubHeader(secName) {
@@ -26536,6 +26701,18 @@ window.cleanDuplicateEstateAssets = async function() {
                 } else {
                     pwaEgBadge.innerText = '';
                     pwaEgBadge.classList.add('hidden');
+                }
+            }
+
+            const miqaatBadge = document.getElementById('notifBadgeMiqaat');
+            const pwaMiqaatBadge = document.getElementById('pwaNotifBadgeMiqaat');
+            if (miqaatBadge && pwaMiqaatBadge) {
+                if (!miqaatBadge.classList.contains('hidden') && miqaatBadge.innerText) {
+                    pwaMiqaatBadge.innerText = miqaatBadge.innerText;
+                    pwaMiqaatBadge.classList.remove('hidden');
+                } else {
+                    pwaMiqaatBadge.innerText = '';
+                    pwaMiqaatBadge.classList.add('hidden');
                 }
             }
 

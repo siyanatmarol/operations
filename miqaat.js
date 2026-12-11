@@ -124,232 +124,127 @@
         }));
     }
 
-    function getSeedTehririEvents() {
+    function getSeedProgramsList() {
         return [
             {
-                id: 'te_1',
-                srNo: '1',
-                description: 'Jazam -\nIwan (both floors)\nMasjid (both floors)\nMahad Qaat (both floors - inner & outer)\nLibrary - 2nd & 3rd floor\nReception & Waqfnaama\nWalkaround 4th floor',
-                hastak: 'Murtaza Kheraluwala\nMustaali Lohawala\nShabbir Ratlamwala\nArea Manager',
-                requirements: '- New Jazam',
-                checklist: '- Jazam placement',
-                done: false,
-                remarks: ''
+                id: 'ep_1',
+                eventName: 'Fajr / Magrib Isha Namaaz',
+                dayDate: '',
+                venue: '',
+                responsiblePerson: 'Mustaali Lohawala & Taher Nomani',
+                workChecklist: '- Red Runner\n- White Runner\n- Qibla Setup\n- Bukhoor\n- Railings\n- Deedar Towel'
             },
             {
-                id: 'te_1b',
-                srNo: '',
-                description: 'Ali Waliyullah Banner\nTazyeen help',
-                hastak: '',
-                requirements: '',
-                checklist: 'Ali Waliyullah Banner Frame & installation',
-                done: false,
-                remarks: ''
+                id: 'ep_2',
+                eventName: 'Tehriri Imtehan',
+                dayDate: 'All Days',
+                venue: '',
+                responsiblePerson: 'Murtaza Kheraluwala',
+                workChecklist: '- Venue cleanliness\n- Patlas for all\n- QA sujnis\n- Sadar Path/Sofa & Sujni\n- Aqa Maula Towel in morning'
             },
             {
-                id: 'te_2',
-                srNo: '2',
-                description: 'Sadar Paath / Sofa\nSadar Sujni & Maula Towel',
-                hastak: 'Murtaza Kheraluwala\nShabbir Ratlamwala',
-                requirements: '- Sadar paath, gaadi, sujni, Aqa Maula Towel\n- Sofa, side tables, sujni set, Qadam takya',
-                checklist: '- Sujnis Wash\n- Towel given for alteration',
-                done: false,
-                remarks: ''
+                id: 'ep_3',
+                eventName: 'Majhudaat Setup',
+                dayDate: 'All Days',
+                venue: 'Walkaround 4th floor',
+                responsiblePerson: 'Taher Nomani & Murtaza Rampurawala',
+                workChecklist: ''
             },
             {
-                id: 'te_3',
-                srNo: '3',
-                description: 'Patla & Standee at all venues',
-                hastak: 'Murtaza Rampurawala\nArea Manager',
-                requirements: '- Standee for block names\n- Patla at each venue to be coordinated by each area manager',
-                checklist: '- 50 new patlas in process (Yusuf Sawai)',
-                done: false,
-                remarks: ''
+                id: 'ep_4',
+                eventName: 'Aqiqa',
+                dayDate: 'All Days',
+                venue: 'Mawaid Ground floor',
+                responsiblePerson: 'Abduttayab Hotelwala',
+                workChecklist: '- 2 Stages, steps, stage jazam cover\n- Sofa, side table & sujni set\n- channi, plastic, takya, red kapru\n- Partition at handwash\n- zabihat setup, peons for sukhar bowl'
             },
             {
-                id: 'te_4',
-                srNo: '4',
-                description: 'Bukhoor everday on all venues',
-                hastak: 'Murtaza Rampurawala\nArea Manager',
-                requirements: '- Bukhoor to be done at all venues before imtehan & in Iwan during imtehan also\n- Bukhoor in Maula pathway through all venues',
-                checklist: '- Agar Lakri\n- Bukhoor\n- Extra coal',
-                done: false,
-                remarks: ''
+                id: 'ep_5',
+                eventName: 'Tashreef setup',
+                dayDate: 'All Days',
+                venue: 'Octagon Staircase 2 - 3rd floor',
+                responsiblePerson: 'Mustaali Lohawala',
+                workChecklist: '- Mandap tabled as required'
             },
             {
-                id: 'te_5',
-                srNo: '5',
-                description: 'Table & Chair (for medical requirement)',
-                hastak: 'Mustaali Lohawala\nArea Manager',
-                requirements: '',
-                checklist: '',
-                done: true,
-                remarks: ''
+                id: 'ep_6',
+                eventName: 'Shifa counter & Azwaaj deedar',
+                dayDate: 'All Days',
+                venue: 'Waqafnama',
+                responsiblePerson: 'Moiz Ranujwala & Murtaza Kheraluwala',
+                workChecklist: '- toloba/Bgi member for stickering\n- Baricades in pathway'
             },
             {
-                id: 'te_6',
-                srNo: '6',
-                description: 'Mahal al-Shifa Counter (Corridor 3rd Floor, Corridor 4th Floor)',
-                hastak: 'Mustaali Lohawala\nArea Manager',
-                requirements: '',
-                checklist: '- Mandap Tables (3 pcs)',
-                done: false,
-                remarks: ''
+                id: 'ep_7',
+                eventName: 'Olda Zafaf',
+                dayDate: 'All Days',
+                venue: 'Rabvat 5th floor',
+                responsiblePerson: 'Taher Nomani',
+                workChecklist: '- Bed\n- Side Table'
             },
             {
-                id: 'te_7',
-                srNo: '7',
-                description: 'Q Managers for AVIT Setup',
-                hastak: 'Mustaali Lohawala\nArea Manager',
-                requirements: '',
-                checklist: '',
-                done: true,
-                remarks: ''
+                id: 'ep_8',
+                eventName: 'Dignitaries visit',
+                dayDate: 'Sat & Sun',
+                venue: 'Mawaid 1st floor',
+                responsiblePerson: 'Abduttayab Hotelwala',
+                workChecklist: '- Aqa Maula Sofa & side table\n- Mulaqaat sujni set'
             },
             {
-                id: 'te_8',
-                srNo: '8',
-                description: 'Majhudaat Setup in Walkaround',
-                hastak: 'Huzefa Rampurawala\nTaher Nomani\nAli Vapiwala',
-                requirements: '- Mandap Tables, Softboard',
-                checklist: '- Mandap Tables (8 - 10 pcs)',
-                done: false,
-                remarks: ''
+                id: 'ep_9',
+                eventName: 'Iwan Terrace Pargola Ziyafat',
+                dayDate: '',
+                venue: 'Iwan Terrace',
+                responsiblePerson: 'Huzaifa Kothawala',
+                workChecklist: '- Carpet & centrepiece Jazam bichaat\n- Bethak, Gaadi, Sujni set, Sujni runners\n- Carpet runners\n- Parda for privacy, extra lighting\n- SS Table for shifa & hadya\n- extra Jazam bichaat for deedar pass holders'
             },
             {
-                id: 'te_9',
-                srNo: '9',
-                description: 'Paper checking rooms Set-up on 6th Floor',
-                hastak: 'Murtaza Kheraluwala\nMohd Cyclewala',
-                requirements: '- Class Tables & chairs rearrange, class curtains & additional SS curtains\n- 6 Mandap tables for snacks',
-                checklist: '- Mandap Tables (6 pcs)\n- Plastic curtains',
-                done: false,
-                remarks: ''
+                id: 'ep_10',
+                eventName: 'Talebaat Program',
+                dayDate: 'Tuesday',
+                venue: 'Iwan',
+                responsiblePerson: 'Huzaifa Rampurawla & Murtaza Kheraluwala',
+                workChecklist: '- Design & decoration'
             },
             {
-                id: 'te_10',
-                srNo: '10',
-                description: 'Aqa Maula TUS muaina during imtehaan',
-                hastak: 'Huzefa Rampurawala\nMurtaza Kheraluwala\nArea Manager',
-                requirements: '- Runners (as per pathway)\n- Softboard for backdrop in Iwan\n- Mandap Tables for tashreef in Octagon Staircase 2 - 3rd floor\n- Bukhoor\n- Lifts galicha',
-                checklist: '- Mandap Tables (10 - 12 pcs)',
-                done: false,
-                remarks: ''
-            }
-        ];
-    }
-
-    function getSeedOtherEvents() {
-        return [
-            {
-                id: 'oe_1',
-                srNo: '1',
-                description: 'Magrib Isha / Fajr Namaaz',
-                hastak: 'Murtaza Kheraluwala\nMustaali Lohawala\nShabbir Ratlamwala',
-                requirements: '- White Runners, Red runners\n- Qibla gaadi & sujni\n- Qibla parda\n- Bukhoor\n- Baricade at points of deedar\n- Salaami Towel',
-                checklist: '- Sujnis & Parda wash',
-                done: false,
-                remarks: ''
+                id: 'ep_11',
+                eventName: 'Majma Markazi program',
+                dayDate: 'Thursday',
+                venue: 'Iwan',
+                responsiblePerson: '',
+                workChecklist: ''
             },
             {
-                id: 'oe_2',
-                srNo: '2',
-                description: 'Urus Raat & Qasida tilawat',
-                hastak: 'Murtaza Kheraluwala\nMustaali Lohawala\nShabbir Ratlamwala',
-                requirements: '- Saadaat Siparah (Hind version)\n- General Siparah',
-                checklist: '- Siparah cover cleaning',
-                done: false,
-                remarks: ''
+                id: 'ep_12',
+                eventName: 'Vajebaat Bethak at Bab Zuwaila',
+                dayDate: '',
+                venue: '',
+                responsiblePerson: 'Huzaifa Rampurawla & Murtaza Kheraluwala',
+                workChecklist: '- Main Stage (Zohair icecreamwala)\n- Waterfall covering stage\n- Sofa & Sidetable, Sujni set\n- Red carpet from Hasanat to Bab Zuwaila steps\n- Canopy\n- Barricades * 5\n- Q Managers\n- Chair & Sujni for Sadaat\n- Shzd Taha bs setup near Octagonal staircase 1\n- Red Runners'
             },
             {
-                id: 'oe_3',
-                srNo: '3',
-                description: 'Iwan Terrace Pargola Ziyafat',
-                hastak: 'Huzefa Rampurawala\nHuzefa Kothawala\nShabbir Ratlamwala',
-                requirements: '- Jazam bichaat\n- Bethak, Gaadi, Sujni set, sujni runners\n- Carpet runners\n- Parda for privacy, extra lighting\n- SS Table for shifa\n- Extra jazam bichaat for deedar pass holders',
-                checklist: '- Jazam bichaat\n- Parda',
-                done: false,
-                remarks: ''
+                id: 'ep_13',
+                eventName: 'Light & Sound show',
+                dayDate: 'Friday',
+                venue: 'Courtyard',
+                responsiblePerson: 'Moiz Ranujwala',
+                workChecklist: ''
             },
             {
-                id: 'oe_4',
-                srNo: '4',
-                description: 'Hostel terrace Ziyafat',
-                hastak: 'Huzefa Rampurawala\nYusuf Manasawala',
-                requirements: '- Jazam bichaat\n- Bethak, Gaadi, Sujni set, sujni runners\n- Carpet runners\n- Parda for privacy, extra lighting\n- SS Table for shifa\n- Extra jazam bichaat for deedar pass holders',
-                checklist: '',
-                done: false,
-                remarks: ''
+                id: 'ep_14',
+                eventName: 'Shzdi Ummehani bs program',
+                dayDate: 'Saturday',
+                venue: 'Iwan',
+                responsiblePerson: '',
+                workChecklist: ''
             },
             {
-                id: 'oe_5',
-                srNo: '5',
-                description: 'Olda Zafaf Rooms',
-                hastak: 'Huzefa Rampurawala\nTaher Nomani\nSakina Unwala',
-                requirements: '- Jazam bichaat\n- Bed\n- Side Table\n- Bedsheet & Quilt Set\n- Flower decor\n- Aqa Maula Sofa & Side table\n- Red Runners',
-                checklist: '- All Olda rooms essentials to be checked (Taher Nomani & Sakina Unwala)',
-                done: false,
-                remarks: ''
-            },
-            {
-                id: 'oe_6',
-                srNo: '6',
-                description: 'Vajebaat Bethak at Bab Zuwaila',
-                hastak: 'Huzefa Rampurawala\nMustafa Attarwala',
-                requirements: '- Main Stage (Zohair icecreamwala)\n- Waterfall covering stage\n- Sofa & Sidetable, Sujni set\n- Red carpet from Hasanat to Bab Zuwaila steps\n- Canopy\n- Barricades * 5\n- Q Managers\n- Chair & Sujni for Sadaat\n- Shzd Taha bs setup near Octagonal staircase 1\n- Red Runners',
-                checklist: '- Reception waterfall stage, foam & cover\n- Red carpet\n- Canopy (2 pcs)\n- Shzd Taha bs setup jazam',
-                done: false,
-                remarks: ''
-            },
-            {
-                id: 'oe_7',
-                srNo: '7',
-                description: 'Dignitaries Visit in Mawaid 1st Floor',
-                hastak: 'Huzefa Rampurawala\nAli Vapiwala',
-                requirements: '- Jazam Bichaat\n- Aqa Maula Sofa & side table\n- Mulaqaat sujni set\n- Audi chairs for guests\n- Golden sujni runners as needed\n- Parda\n- SS Table for hadaya\n- Bukhoor',
-                checklist: '- Jazam centerpiece\n- Partition ideas & setup',
-                done: false,
-                remarks: ''
-            },
-            {
-                id: 'oe_8',
-                srNo: '8',
-                description: 'Aqiqa at Bab Zuwaila',
-                hastak: 'Huzefa Rampurawala\nShabbir Ratlamwala',
-                requirements: '- Stage with steps\n- Aqa Maula Sofa & side table\n- Sofa sujni set\n- Aqiqa requirements (takyo with red kapru, safra with plastic, 2 bowls, sukhar, hot water)',
-                checklist: '- Stage cover\n- Red kapru',
-                done: false,
-                remarks: ''
-            },
-            {
-                id: 'oe_9',
-                srNo: '9',
-                description: 'Busaheba Pannat program',
-                hastak: 'Huzefa Rampurawala\nShabbir Ratlamwala',
-                requirements: '',
-                checklist: '',
-                done: false,
-                remarks: ''
-            },
-            {
-                id: 'oe_10',
-                srNo: '10',
-                description: 'Busheba interaction with Talebaat',
-                hastak: 'Huzefa Rampurawala\nMohd Cyclewala',
-                requirements: '- Busaheba stage\n- Chair & side table\n- Sujni set & sujni runners (from Munira ben Saeid)',
-                checklist: '- Busaheba stage, foam & cover\n- Busaheba chair',
-                done: false,
-                remarks: ''
-            },
-            {
-                id: 'oe_11',
-                srNo: '11',
-                description: 'Quran Haflat or other program in Iwan',
-                hastak: 'Huzefa Rampurawala\nShabbir Ratlamwala',
-                requirements: '- Centerpiece jazam\n- Sujni runners\n- Stage',
-                checklist: '- Stage covers\n- Steps\n- Jazam centerpiece',
-                done: false,
-                remarks: ''
+                id: 'ep_15',
+                eventName: 'Busaheba program',
+                dayDate: 'Thursday',
+                venue: 'Saalat al-Zahab',
+                responsiblePerson: 'Mustaali Lohawala',
+                workChecklist: '- Chair & side table\n- Sujni set & sujni runners (from Munira ben Saeid)'
             }
         ];
     }
@@ -426,8 +321,8 @@
             venues: getSeedVenues(),
             timetable: [],
             checklist: isDefaultYear ? getSeedChecklist() : [],
-            eventsTehriri: isDefaultYear ? getSeedTehririEvents() : [],
-            eventsOther: isDefaultYear ? getSeedOtherEvents() : [],
+            eventsPrograms: isDefaultYear ? getSeedProgramsList() : [],
+            eventsProgramsSeeded: isDefaultYear,
             budget: [],
             dailyEvents: []
         };
@@ -471,35 +366,48 @@
         }
     }
 
-    function getAllData() {
-        const b = getBridge();
-        let data = b && typeof b.getData === 'function' ? b.getData() : null;
-        if (!data || typeof data !== 'object') data = {};
-        if (!Array.isArray(data.budgetCategories)) data.budgetCategories = [];
+    function ensureYearBucketInitialized(data, year) {
         if (!data.years || typeof data.years !== 'object') data.years = {};
-        if (!data.years[selectedHijriYear]) {
-            data.years[selectedHijriYear] = createDefaultYearBucket(selectedHijriYear);
+        if (!data.years[year]) {
+            data.years[year] = createDefaultYearBucket(year);
         } else {
-            const yr = data.years[selectedHijriYear];
+            const yr = data.years[year];
             if (!yr.venues || typeof yr.venues !== 'object') yr.venues = getSeedVenues();
             if (!Array.isArray(yr.venues.male)) yr.venues.male = [];
             if (!Array.isArray(yr.venues.female)) yr.venues.female = [];
             if (!Array.isArray(yr.timetable)) yr.timetable = [];
             if (!Array.isArray(yr.checklist)) yr.checklist = [];
-            if (!Array.isArray(yr.eventsTehriri)) yr.eventsTehriri = [];
-            if (!Array.isArray(yr.eventsOther)) yr.eventsOther = [];
+            if (Array.isArray(yr.eventsPrograms)) {
+                if (!yr.eventsProgramsSeeded) yr.eventsProgramsSeeded = true;
+            } else if (yr.eventsPrograms && typeof yr.eventsPrograms === 'object') {
+                yr.eventsPrograms = Object.values(yr.eventsPrograms).filter(Boolean);
+                yr.eventsProgramsSeeded = true;
+            } else if (String(year) === DEFAULT_HIJRI_YEAR && !yr.eventsProgramsSeeded) {
+                yr.eventsPrograms = getSeedProgramsList();
+                yr.eventsProgramsSeeded = true;
+            } else {
+                yr.eventsPrograms = [];
+            }
+            if ('eventsTehriri' in yr) delete yr.eventsTehriri;
+            if ('eventsOther' in yr) delete yr.eventsOther;
             if (!Array.isArray(yr.budget)) yr.budget = [];
             if (!Array.isArray(yr.dailyEvents)) yr.dailyEvents = [];
         }
+        return data.years[year];
+    }
+
+    function getAllData() {
+        const b = getBridge();
+        let data = b && typeof b.getData === 'function' ? b.getData() : null;
+        if (!data || typeof data !== 'object') data = {};
+        if (!Array.isArray(data.budgetCategories)) data.budgetCategories = [];
+        ensureYearBucketInitialized(data, selectedHijriYear);
         return data;
     }
 
     function getYearData(year = selectedHijriYear) {
         const data = getAllData();
-        if (!data.years[year]) {
-            data.years[year] = createDefaultYearBucket(year);
-        }
-        return data.years[year];
+        return ensureYearBucketInitialized(data, year);
     }
 
     async function persistData(toastMsg = '') {
@@ -1797,69 +1705,80 @@
     }
 
     // =========================================================================
-    // SUB-HEADER 3: MIQAAT EVENTS DETAILS (Tehriri Imtehan + Other Events)
+    // SUB-HEADER 3: MIQAAT EVENTS DETAILS (Single Imtehan Programs List Table)
     // =========================================================================
 
     function renderEventsDetailsTab() {
         const yr = getYearData(selectedHijriYear);
         const readonly = isViewOnly();
         const q = eventsDetailsSearch.trim().toLowerCase();
+        const allRows = Array.isArray(yr.eventsPrograms) ? yr.eventsPrograms : [];
 
-        const filterList = (arr) => (arr || []).filter(item => {
+        const rows = allRows.filter(item => {
             if (!q) return true;
-            return `${item.srNo} ${item.description} ${item.hastak} ${item.requirements} ${item.checklist} ${item.remarks}`.toLowerCase().includes(q);
+            return `${item.eventName || ''} ${item.dayDate || ''} ${item.venue || ''} ${item.responsiblePerson || ''} ${item.workChecklist || ''}`.toLowerCase().includes(q);
         });
 
-        const tehririRows = filterList(yr.eventsTehriri);
-        const otherRows = filterList(yr.eventsOther);
-
-        const renderEventSection = (sectionKey, title, subtitle, rows, accentClass) => `
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                <div class="${accentClass} px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-base sm:text-lg font-extrabold text-white tracking-wide">${title}</h3>
-                        <p class="text-xs text-white/80">${subtitle}</p>
+        return `
+            <div class="bg-white rounded-xl border border-gray-200 p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                <div class="relative flex-1 min-w-[220px] max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                    <input type="text" value="${escapeHtml(eventsDetailsSearch)}" placeholder="Search event name, day & date, venue, responsible person, checklist..."
+                        oninput="window.MiqaatModule.setEventsDetailsSearch(this.value)"
+                        class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="text-xs font-semibold text-gray-600">
+                        Showing <strong>${rows.length}</strong>${q ? ` of <strong>${allRows.length}</strong>` : ''} event${rows.length === 1 ? '' : 's'} for <strong>${selectedHijriYear}H</strong>
                     </div>
                     ${!readonly ? `
-                        <button type="button" onclick="window.MiqaatModule.openEventDetailModal('${sectionKey}')" class="miqaat-edit-only px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-emerald-950 hover:bg-amber-300 shadow-sm">
-                            <i class="fa-solid fa-plus mr-1"></i>Add Entry
+                        <button type="button" onclick="window.MiqaatModule.openEventDetailModal()" class="miqaat-edit-only px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
+                            <i class="fa-solid fa-plus mr-1"></i>Add Event
+                        </button>
+                    ` : ''}
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-900 to-teal-800 px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white tracking-wide">Imtehan ${selectedHijriYear} Programs List</h3>
+                        <p class="text-xs text-white/80">Miqaat events schedule, venues, responsible persons &amp; work checklists</p>
+                    </div>
+                    ${!readonly ? `
+                        <button type="button" onclick="window.MiqaatModule.openEventDetailModal()" class="miqaat-edit-only px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-emerald-950 hover:bg-amber-300 shadow-sm">
+                            <i class="fa-solid fa-plus mr-1"></i>Add Event
                         </button>
                     ` : ''}
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-xs sm:text-sm border-collapse">
+                    <table class="w-full border-collapse">
                         <thead class="bg-gray-100 text-gray-800 border-b border-gray-300 text-xs uppercase">
                             <tr>
-                                <th class="px-3 py-2.5 text-center w-14 border-r border-gray-200">Sr No</th>
-                                <th class="px-3 py-2.5 text-left min-w-[200px] border-r border-gray-200">Description</th>
-                                <th class="px-3 py-2.5 text-left w-44 border-r border-gray-200">Hastak</th>
-                                <th class="px-3 py-2.5 text-left min-w-[220px] border-r border-gray-200">Requirements</th>
-                                <th class="px-3 py-2.5 text-left min-w-[200px] bg-yellow-100 text-yellow-950 border-r border-yellow-300">Checklist for work to be done</th>
-                                <th class="px-3 py-2.5 text-center w-16 bg-yellow-100 text-yellow-950 border-r border-yellow-300">Done</th>
-                                <th class="px-3 py-2.5 text-left w-40">Remarks</th>
-                                ${!readonly ? '<th class="px-3 py-2.5 text-center w-20 miqaat-edit-only">Actions</th>' : ''}
+                                <th class="px-3 py-2.5 text-center w-14 border-r border-gray-200 whitespace-nowrap">Sr No</th>
+                                <th class="px-3 py-2.5 text-left min-w-[210px] border-r border-gray-200">Event Name</th>
+                                <th class="px-3 py-2.5 text-left w-32 border-r border-gray-200 whitespace-nowrap">Day &amp; Date</th>
+                                <th class="px-3 py-2.5 text-left w-48 border-r border-gray-200">Venue</th>
+                                <th class="px-3 py-2.5 text-left w-56 border-r border-gray-200">Responsible person</th>
+                                <th class="px-3 py-2.5 text-left min-w-[260px] ${!readonly ? 'border-r border-gray-200' : ''}">Work Checklist</th>
+                                ${!readonly ? '<th class="px-3 py-2.5 text-center w-24 miqaat-edit-only whitespace-nowrap">Actions</th>' : ''}
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
                             ${rows.length === 0 ? `
-                                <tr><td colspan="${readonly ? 7 : 8}" class="px-4 py-6 text-center text-gray-400 italic">No entries found.</td></tr>
+                                <tr><td colspan="${readonly ? 6 : 7}" class="px-4 py-8 text-center text-sm text-gray-400 italic">No events found. Click <strong>Add Event</strong> to add one.</td></tr>
                             ` : rows.map((row, idx) => `
                                 <tr class="hover:bg-emerald-50/30 transition align-top">
-                                    <td class="px-3 py-2.5 text-center font-bold text-gray-700 border-r border-gray-200">${idx + 1}</td>
-                                    <td class="px-3 py-2.5 font-semibold text-gray-900 border-r border-gray-200">${nl2br(row.description)}</td>
-                                    <td class="px-3 py-2.5 text-gray-700 border-r border-gray-200">${nl2br(row.hastak)}</td>
-                                    <td class="px-3 py-2.5 text-gray-700 border-r border-gray-200">${nl2br(row.requirements)}</td>
-                                    <td class="px-3 py-2.5 bg-yellow-50/80 text-gray-900 font-medium border-r border-yellow-200">${nl2br(row.checklist)}</td>
-                                    <td class="px-3 py-2.5 text-center bg-yellow-50/80 border-r border-yellow-200">
-                                        <input type="checkbox" ${row.done ? 'checked' : ''} ${readonly ? 'disabled' : ''}
-                                            onchange="window.MiqaatModule.toggleEventDetailDone('${sectionKey}', '${row.id}', this.checked)"
-                                            class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer">
-                                    </td>
-                                    <td class="px-3 py-2.5 text-gray-700">${nl2br(row.remarks)}</td>
+                                    <td class="px-3 py-3 text-center text-xs sm:text-sm font-semibold text-gray-600 border-r border-gray-200">${idx + 1}</td>
+                                    <td class="px-3 py-3 text-base sm:text-lg font-extrabold text-emerald-950 leading-snug border-r border-gray-200">${nl2br(row.eventName || '')}</td>
+                                    <td class="px-3 py-3 text-xs sm:text-sm text-gray-700 border-r border-gray-200 whitespace-nowrap">${row.dayDate ? nl2br(row.dayDate) : '<span class="text-gray-300">—</span>'}</td>
+                                    <td class="px-3 py-3 text-xs sm:text-sm text-gray-700 border-r border-gray-200">${row.venue ? nl2br(row.venue) : '<span class="text-gray-300">—</span>'}</td>
+                                    <td class="px-3 py-3 text-xs sm:text-sm text-gray-800 font-medium border-r border-gray-200">${row.responsiblePerson ? nl2br(row.responsiblePerson) : '<span class="text-gray-300">—</span>'}</td>
+                                    <td class="px-3 py-3 text-xs sm:text-sm text-gray-800 leading-relaxed ${!readonly ? 'border-r border-gray-200' : ''}">${row.workChecklist ? nl2br(row.workChecklist) : '<span class="text-gray-300">—</span>'}</td>
                                     ${!readonly ? `
-                                        <td class="px-3 py-2.5 text-center whitespace-nowrap miqaat-edit-only">
-                                            <button type="button" onclick="window.MiqaatModule.openEventDetailModal('${sectionKey}', '${row.id}')" class="text-blue-600 hover:bg-blue-50 p-1.5 rounded" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
-                                            <button type="button" onclick="window.MiqaatModule.deleteEventDetailRow('${sectionKey}', '${row.id}')" class="text-red-600 hover:bg-red-50 p-1.5 rounded" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                        <td class="px-3 py-3 text-center text-xs sm:text-sm whitespace-nowrap miqaat-edit-only">
+                                            <button type="button" onclick="window.MiqaatModule.openEventDetailModal('${escapeHtml(row.id)}')" class="text-blue-600 hover:bg-blue-50 p-1.5 rounded" title="Edit Event"><i class="fa-solid fa-pen-to-square"></i></button>
+                                            <button type="button" onclick="window.MiqaatModule.deleteEventDetailRow('${escapeHtml(row.id)}')" class="text-red-600 hover:bg-red-50 p-1.5 rounded" title="Delete Event"><i class="fa-solid fa-trash"></i></button>
                                         </td>
                                     ` : ''}
                                 </tr>
@@ -1868,23 +1787,6 @@
                     </table>
                 </div>
             </div>
-        `;
-
-        return `
-            <div class="bg-white rounded-xl border border-gray-200 p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
-                <div class="relative flex-1 min-w-[220px] max-w-md">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                    <input type="text" value="${escapeHtml(eventsDetailsSearch)}" placeholder="Search event description, hastak, requirements..."
-                        oninput="window.MiqaatModule.setEventsDetailsSearch(this.value)"
-                        class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <div class="text-xs font-semibold text-gray-600">
-                    Showing <strong>${tehririRows.length}</strong> Tehriri Imtehan &amp; <strong>${otherRows.length}</strong> Other Event entries for <strong>${selectedHijriYear}H</strong>
-                </div>
-            </div>
-
-            ${renderEventSection('eventsTehriri', 'TEHRIRI IMTEHAN', 'Core examination hall & pathway arrangements', tehririRows, 'bg-gradient-to-r from-emerald-900 to-teal-800')}
-            ${renderEventSection('eventsOther', 'OTHER EVENTS DURING IMTEHAN', 'Namaaz, Urus, Ziyafat, Olda Zafaf, Vajebaat Bethak, Dignitaries & Programs', otherRows, 'bg-gradient-to-r from-slate-800 to-emerald-900')}
         `;
     }
 
@@ -2697,90 +2599,82 @@
     }
 
     // --- Miqaat Events Details CRUD ---
-    function openEventDetailModal(sectionKey, rowId = null) {
+    function openEventDetailModal(rowId = null) {
         if (isViewOnly()) return;
         const yr = getYearData(selectedHijriYear);
-        const list = yr[sectionKey] || [];
+        const list = Array.isArray(yr.eventsPrograms) ? yr.eventsPrograms : [];
         const existing = rowId ? list.find(r => r.id === rowId) : null;
-        const sectionTitle = sectionKey === 'eventsTehriri' ? 'Tehriri Imtehan' : 'Other Events During Imtehan';
 
         openFormModal(
-            `<i class="fa-solid fa-clipboard-list text-amber-300"></i> ${existing ? 'Edit' : 'Add'} ${sectionTitle} Entry`,
+            `<i class="fa-solid fa-clipboard-list text-amber-300"></i> ${existing ? 'Edit' : 'Add'} Event — Imtehan ${selectedHijriYear} Programs List`,
             `
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Description *</label>
-                    <textarea name="description" rows="2" required class="w-full p-2 border border-gray-300 rounded-lg text-sm">${escapeHtml(existing?.description || '')}</textarea>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Event Name *</label>
+                    <input type="text" name="eventName" required placeholder="e.g. Tehriri Imtehan" value="${escapeHtml(existing?.eventName || '')}" class="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Hastak (One name per line)</label>
-                    <textarea name="hastak" rows="2" class="w-full p-2 border border-gray-300 rounded-lg text-sm">${escapeHtml(existing?.hastak || '')}</textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Requirements</label>
-                    <textarea name="requirements" rows="3" class="w-full p-2 border border-gray-300 rounded-lg text-sm">${escapeHtml(existing?.requirements || '')}</textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-yellow-900 uppercase mb-1">Checklist for work to be done</label>
-                    <textarea name="checklist" rows="2" class="w-full p-2 border border-yellow-300 bg-yellow-50/50 rounded-lg text-sm">${escapeHtml(existing?.checklist || '')}</textarea>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Remarks</label>
-                        <input type="text" name="remarks" value="${escapeHtml(existing?.remarks || '')}" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Day &amp; Date</label>
+                        <input type="text" name="dayDate" placeholder="e.g. All Days, Tuesday, Sat &amp; Sun" value="${escapeHtml(existing?.dayDate || '')}" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
                     </div>
-                    <label class="flex items-center gap-2 pt-4 cursor-pointer">
-                        <input type="checkbox" name="done" ${existing?.done ? 'checked' : ''} class="h-4 w-4 rounded text-emerald-600">
-                        <span class="text-sm font-bold text-gray-800">Mark as Done</span>
-                    </label>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Venue</label>
+                        <input type="text" name="venue" placeholder="e.g. Iwan, Mawaid Ground floor" value="${escapeHtml(existing?.venue || '')}" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Responsible person</label>
+                    <input type="text" name="responsiblePerson" placeholder="e.g. Mustaali Lohawala &amp; Taher Nomani" value="${escapeHtml(existing?.responsiblePerson || '')}" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Work Checklist (One item per line)</label>
+                    <textarea name="workChecklist" rows="5" placeholder="- Item 1&#10;- Item 2" class="w-full p-2 border border-gray-300 rounded-lg text-sm">${escapeHtml(existing?.workChecklist || '')}</textarea>
                 </div>
             `,
             async (form) => {
                 const payload = {
-                    id: existing ? existing.id : genId('evd'),
-                    description: form.description.value.trim(),
-                    hastak: form.hastak.value.trim(),
-                    requirements: form.requirements.value.trim(),
-                    checklist: form.checklist.value.trim(),
-                    remarks: form.remarks.value.trim(),
-                    done: form.done.checked
+                    id: existing ? existing.id : genId('ep'),
+                    eventName: form.eventName.value.trim(),
+                    dayDate: form.dayDate.value.trim(),
+                    venue: form.venue.value.trim(),
+                    responsiblePerson: form.responsiblePerson.value.trim(),
+                    workChecklist: form.workChecklist.value.trim()
                 };
+                if (!payload.eventName) return false;
+                if (!Array.isArray(yr.eventsPrograms)) yr.eventsPrograms = [];
                 if (existing) {
                     Object.assign(existing, payload);
                 } else {
-                    yr[sectionKey].push(payload);
+                    yr.eventsPrograms.push(payload);
                 }
-                await persistData(existing ? 'Event entry updated.' : 'Event entry added.');
+                yr.eventsProgramsSeeded = true;
+                await persistData(existing ? 'Event updated.' : 'Event added.');
                 await recordMiqaatIntimation({
                     subHeader: 'events-details',
                     actionType: existing ? 'event-updated' : 'event-added',
                     recipientScope: 'all',
-                    detailText: `${existing ? 'Updated' : 'Added'} Miqaat Event "${form.description.value.trim()}" (${selectedHijriYear}H)`
+                    detailText: `${existing ? 'Updated' : 'Added'} Miqaat Event "${payload.eventName}" (${selectedHijriYear}H)`
                 });
                 renderActiveTab();
             }
         );
     }
 
-    async function toggleEventDetailDone(sectionKey, rowId, checked) {
-        if (isViewOnly()) return;
+    async function deleteEventDetailRow(rowId) {
+        if (isViewOnly() || !confirm('Delete this event from the Programs List?')) return;
         const yr = getYearData(selectedHijriYear);
-        const item = (yr[sectionKey] || []).find(r => r.id === rowId);
-        if (!item) return;
-        item.done = Boolean(checked);
-        await persistData('Checklist status saved.');
-        await recordMiqaatIntimation({
-            subHeader: 'events-details',
-            actionType: 'event-status-updated',
-            recipientScope: 'all',
-            detailText: `Marked Miqaat Event "${item.description}" as ${checked ? 'Done' : 'Pending'} (${selectedHijriYear}H)`
-        });
-    }
-
-    async function deleteEventDetailRow(sectionKey, rowId) {
-        if (isViewOnly() || !confirm('Delete this Miqaat event entry?')) return;
-        const yr = getYearData(selectedHijriYear);
-        yr[sectionKey] = (yr[sectionKey] || []).filter(r => r.id !== rowId);
-        await persistData('Event entry deleted.');
+        const existing = (yr.eventsPrograms || []).find(r => r.id === rowId);
+        yr.eventsPrograms = (yr.eventsPrograms || []).filter(r => r.id !== rowId);
+        yr.eventsProgramsSeeded = true;
+        await persistData('Event deleted.');
+        if (existing) {
+            await recordMiqaatIntimation({
+                subHeader: 'events-details',
+                actionType: 'event-deleted',
+                recipientScope: 'all',
+                detailText: `Deleted Miqaat Event "${existing.eventName}" (${selectedHijriYear}H)`
+            });
+        }
         renderActiveTab();
     }
 
@@ -3624,7 +3518,6 @@
             renderActiveTab();
         },
         openEventDetailModal,
-        toggleEventDetailDone,
         deleteEventDetailRow,
 
         // Budget
